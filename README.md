@@ -1,6 +1,8 @@
 # KissanSetu ColdStore: Web app (PWA)
 
-One installable web app with three shells. The role in the login token decides which one opens:
+One installable web app with three shells. The role in the login token decides which one opens. Every call carries the chosen cold storage (`X-Cold-Store`); the drop-down at the top left (sidebar on desktop, header on phones) appears whenever a login can open more than one store.
+
+- **Platform (L1) and super admins** use the admin shell with a Platform section on top: consolidated overview across their cold storages, cold storages (L1 creates and edits them; both enrol each store's admin), super admins (L1). "Open" on any store switches the whole app to it.
 
 - **Admin (store and munshi).** A desktop sidebar grouped like ColdXP's menus:
   - **Daily:** home with the ColdXP tabs (pending sauda, overdue, top vyapari and kisan Dr/Cr, takada), requests, kachhi amad, amad, unloading slips, nikasi, chitti bilti, receipt against chitti

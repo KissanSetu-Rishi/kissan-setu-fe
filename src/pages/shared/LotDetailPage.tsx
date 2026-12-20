@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Lock, Printer } from 'lucide-react'
-import { api } from '../../lib/api'
+import { api, isStaffRole } from '../../lib/api'
 import { useAuth } from '../../lib/auth-context'
 import { useAction, useGet } from '../../lib/hooks'
 import type { LotDetail } from '../../lib/types'
@@ -20,7 +20,7 @@ export default function LotDetailPage() {
   if (q.isLoading) return <Loading />
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const l = q.data!
-  const isAdmin = user?.role === 'ADMIN'
+  const isAdmin = isStaffRole(user?.role)
   const lang = i18n.language
 
   return (

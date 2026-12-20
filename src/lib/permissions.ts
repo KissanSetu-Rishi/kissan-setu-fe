@@ -1,5 +1,6 @@
 import { useGet } from './hooks'
 import { useAuth } from './auth-context'
+import { isStaffRole } from './api'
 
 /** Staff permissions (backend: security/Permission.java). Owners have all of them. */
 export type Permission = 'STOCK' | 'SALES' | 'CASH' | 'ACCOUNTS' | 'REPORTS' | 'MASTERS' | 'VERIFY' | 'ADMIN'
@@ -20,7 +21,7 @@ export const SCREEN_PERMISSION: Record<string, Permission | Permission[] | undef
 /** The signed-in staff member's live permissions (re-read from the server, so changes apply without signing out). */
 export function useMe() {
   const { user } = useAuth()
-  const q = useGet<Me>(user?.role === 'ADMIN' ? '/api/me' : null, { refetchInterval: 300_000 })
+  const q = useGet<Me>(isStaffRole(user?.role) ? '/api/me' : null, { refetchInterval: 300_000 })
   const perms = new Set<Permission>(q.data?.permissions ?? [])
   // Until the answer arrives, show everything; the server refuses what the login may not do anyway.
   const can = (p: Permission | Permission[] | undefined) => !p || !q.data || (Array.isArray(p) ? p.some((x) => perms.has(x)) : perms.has(p))

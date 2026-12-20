@@ -4,6 +4,8 @@ import { useAuth } from './lib/auth-context'
 import Login from './pages/Login'
 import Shell from './components/Shell'
 import { Loading } from './components/ui'
+import { isPlatformRole, isStaffRole } from './lib/api'
+import { useMyStores } from './components/StoreSwitcher'
 
 // Each role's screens (and the chart library) load on demand, so a farmer's phone downloads only the kisan app.
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
@@ -63,6 +65,21 @@ const AutoVouchers = lazy(() => import('./pages/admin/books/AutoVouchers'))
 const Verify = lazy(() => import('./pages/admin/books/Verify'))
 const BankReco = lazy(() => import('./pages/admin/books/BankReco'))
 const PeriodPage = lazy(() => import('./pages/admin/books/Period'))
+const PlatformOverview = lazy(() => import('./pages/platform/Overview'))
+const PlatformStores = lazy(() => import('./pages/platform/Stores'))
+const SuperAdmins = lazy(() => import('./pages/platform/SuperAdmins'))
+const Account = lazy(() => import('./pages/shared/Account'))
+
+/** Platform and super admins land on the consolidated view until they hold a cold storage. */
+function StoreHome() {
+  const { user } = useAuth()
+  const mine = useMyStores()
+  if (isPlatformRole(user?.role)) {
+    if (mine.isLoading) return <Loading />
+    if (!mine.data?.length) return <Navigate to="/platform" replace />
+  }
+  return <AdminDashboard />
+}
 
 /** One app, three shells: the role in the token decides which screens exist. */
 export default function App() {
@@ -90,8 +107,14 @@ export default function App() {
       <Route path="/print/vyapari-parcha/:id" element={<PrintVyapariParcha />} />
       <Route path="/print/ledgers" element={<PrintAllLedgers />} />
       <Route element={<Shell />}>
-        {user.role === 'ADMIN' && <>
-          <Route index element={<AdminDashboard />} />
+        <Route path="account" element={<Account />} />
+        {isPlatformRole(user.role) && <>
+          <Route path="platform" element={<PlatformOverview />} />
+          <Route path="platform/stores" element={<PlatformStores />} />
+          {user.role === 'PLATFORM_ADMIN' && <Route path="platform/super-admins" element={<SuperAdmins />} />}
+        </>}
+        {isStaffRole(user.role) && <>
+          <Route index element={<StoreHome />} />
           <Route path="requests" element={<Requests />} />
           <Route path="inward" element={<Inward />} />
           <Route path="lots" element={<Lots />} />

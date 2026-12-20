@@ -4,7 +4,29 @@
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
 const STORAGE_KEY = 'ks.auth'
 
-export type Role = 'ADMIN' | 'KISAN' | 'MERCHANT'
+export type Role = 'ADMIN' | 'KISAN' | 'MERCHANT' | 'SUPER_ADMIN' | 'PLATFORM_ADMIN'
+
+/** Staff of any level use the admin app; platform and super admins act inside a store as its owner. */
+export const isStaffRole = (r: Role | string | undefined) => r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'PLATFORM_ADMIN'
+export const isPlatformRole = (r: Role | string | undefined) => r === 'SUPER_ADMIN' || r === 'PLATFORM_ADMIN'
+
+// The cold storage the app is looking at, sent on every call as X-Cold-Store. Unset = the server's default for the login.
+const STORE_KEY = 'ks.store'
+export function currentStoreId(): number | null {
+  const v = localStorage.getItem(STORE_KEY)
+  return v ? Number(v) : null
+}
+/** Switches cold storage. Reloads the app so no screen keeps another store's data. */
+export function switchStore(id: number | null, to = '/') {
+  if (id === null) localStorage.removeItem(STORE_KEY)
+  else localStorage.setItem(STORE_KEY, String(id))
+  window.location.assign(to)
+}
+function storeHeaders(h: Record<string, string>) {
+  const id = currentStoreId()
+  if (id) h['X-Cold-Store'] = String(id)
+  return h
+}
 
 export interface SessionUser {
   id: number
@@ -46,7 +68,10 @@ export function loadSession(): Session | null {
 
 export function saveSession(s: Session | null) {
   if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s))
-  else localStorage.removeItem(STORAGE_KEY)
+  else {
+    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(STORE_KEY)
+  }
   listeners.forEach((l) => l(s))
 }
 
@@ -82,7 +107,7 @@ async function refreshTokens(): Promise<boolean> {
 
 async function request<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
   const s = loadSession()
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  const headers: Record<string, string> = storeHeaders({ Accept: 'application/json' })
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (s?.access) headers.Authorization = `Bearer ${s.access}`
   let res: Response
@@ -105,6 +130,8 @@ async function request<T>(method: string, path: string, body?: unknown, retry = 
     } catch {
       /* non-JSON error body */
     }
+    // The chosen store is no longer open to this login (access removed, store switched off): fall back to the default.
+    if (code === 'STORE_ACCESS' && currentStoreId() !== null) switchStore(null)
     throw new ApiError(res.status, code, message)
   }
   if (res.status === 204) return undefined as T
@@ -133,7 +160,7 @@ export function qs(params: Record<string, string | number | boolean | null | und
 /** Downloads a file from the API with the session token (CSV exports, bank files). */
 export async function download(path: string, filename: string) {
   const s = loadSession()
-  const res = await fetch(`${BASE}${path}`, { headers: s?.access ? { Authorization: `Bearer ${s.access}` } : {} })
+  const res = await fetch(`${BASE}${path}`, { headers: storeHeaders(s?.access ? { Authorization: `Bearer ${s.access}` } : {}) })
   if (res.status === 401 && (await refreshTokens())) return download(path, filename)
   if (!res.ok) throw new ApiError(res.status, 'HTTP_' + res.status, 'Download failed')
   const url = URL.createObjectURL(await res.blob())

@@ -5,13 +5,15 @@ import { Loading } from './ui'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, CalendarCheck, ClipboardList, Cog, FileText, FlaskConical, HandCoins, Home, Inbox,
-  Lock, CheckCheck, Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse, Building2,
+  Lock, CheckCheck, Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse, Building2, LayoutDashboard, Network, UserCog, CircleUser,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { setLang } from '../lib/i18n'
-import { useGet, useStore } from '../lib/hooks'
+import { useGet } from '../lib/hooks'
 import { useMe } from '../lib/permissions'
+import { isPlatformRole, isStaffRole } from '../lib/api'
+import { StoreSwitcher, useMyStores } from './StoreSwitcher'
 import type { NotificationRow, RequestRow } from '../lib/types'
 
 interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; badge?: number; group?: string }
@@ -29,8 +31,10 @@ export default function Shell() {
   const { user, logout } = useAuth()
   const { t } = useTranslation()
   const nav = useNavigate()
-  const store = useStore()
-  const isAdmin = user?.role === 'ADMIN'
+  const isAdmin = isStaffRole(user?.role)
+  const platform = isPlatformRole(user?.role)
+  const myStores = useMyStores()
+  const hasStore = !platform || (myStores.data?.length ?? 0) > 0
   const { canScreen, can } = useMe()
   const pending = useGet<RequestRow[]>(isAdmin ? '/api/requests?status=PENDING' : null, { refetchInterval: 60_000 })
   // Only the count is wanted: a date range with no vouchers keeps the response small.
@@ -90,9 +94,14 @@ export default function Shell() {
     { to: '/requests', label: t('nav.requests'), icon: ClipboardList },
     { to: '/alerts', label: t('nav.notifications'), icon: Bell, badge: unread },
   ]
+  const platformItems: NavItem[] = platform ? [
+    { to: '/platform', label: t('nav.overview'), icon: LayoutDashboard, group: t('nav.platform') },
+    { to: '/platform/stores', label: t('nav.stores'), icon: Network },
+    ...(user?.role === 'PLATFORM_ADMIN' ? [{ to: '/platform/super-admins', label: t('nav.superAdmins'), icon: UserCog }] : []),
+  ] : []
   // Each item keeps the heading of its section, so a section still gets its heading when its first screen is hidden.
   let section: string | undefined
-  const allowed = admin.map((i) => { section = i.group ?? section; return { ...i, group: section } }).filter((i) => canScreen(i.to))
+  const allowed = [...platformItems, ...(hasStore ? admin : [])].map((i) => { section = i.group ?? section; return { ...i, group: section } }).filter((i) => canScreen(i.to))
     .map((i, k, arr) => ({ ...i, group: k === 0 || arr[k - 1].group !== i.group ? i.group : undefined }))
   const items = isAdmin ? allowed : user?.role === 'KISAN' ? kisan : merchant
 
@@ -107,8 +116,7 @@ export default function Shell() {
       <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-brand-900 text-brand-50 lg:flex">
         <div className="px-5 py-5">
           <div className="text-xs font-medium uppercase tracking-wider text-brand-200">KissanSetu</div>
-          <div className="mt-0.5 truncate font-semibold">{store.data?.shortName || store.data?.name || t('app')}</div>
-          <div className="text-xs text-brand-200">{store.data?.season.label}</div>
+          {hasStore ? <StoreSwitcher /> : <div className="mt-0.5 font-semibold">{t('nav.platform')}</div>}
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {items.map((i) => (<div key={i.to}>
@@ -123,7 +131,7 @@ export default function Shell() {
           </div>))}
         </nav>
         <div className="border-t border-white/10 px-4 py-3 text-sm">
-          <div className="truncate font-medium">{user?.name}</div>
+          <NavLink to="/account" className="focus-ring flex items-center gap-1.5 truncate rounded font-medium hover:underline"><CircleUser className="size-4" />{user?.name}</NavLink>
           <div className="mt-2 flex items-center justify-between">
             <LangToggle className="text-brand-100" />
             <button onClick={signOut} className="focus-ring flex items-center gap-1 rounded px-2 py-1 text-xs text-brand-100 hover:bg-white/10">
@@ -136,9 +144,9 @@ export default function Shell() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
         <header className="no-print sticky top-0 z-30 flex items-center justify-between bg-brand-900 px-4 py-3 text-white lg:hidden">
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold">{store.data?.shortName || store.data?.name || t('app')}</div>
-            <div className="truncate text-xs text-brand-200">{user?.name}</div>
+          <div className="min-w-0 flex-1 pr-2">
+            {hasStore ? <StoreSwitcher compact /> : <div className="text-sm font-semibold">{t('nav.platform')}</div>}
+            <NavLink to="/account" className="block truncate text-xs text-brand-200">{user?.name}</NavLink>
           </div>
           <div className="flex items-center gap-2">
             <LangToggle className="text-brand-100" />
@@ -177,7 +185,11 @@ export default function Shell() {
 export function AdminMoreMenu() {
   const { t } = useTranslation()
   const { canScreen } = useMe()
+  const { user } = useAuth()
   const links: [string, string][] = [
+    ...(isPlatformRole(user?.role) ? [['/platform', t('nav.overview')], ['/platform/stores', t('nav.stores')]] as [string, string][] : []),
+    ...(user?.role === 'PLATFORM_ADMIN' ? [['/platform/super-admins', t('nav.superAdmins')]] as [string, string][] : []),
+    ['/account', t('nav.account')],
     ['/gate-passes', t('nav.gatePasses')], ['/chittis', t('nav.chittis')], ['/chitti-receipts', t('nav.receipts')], ['/unloading', t('nav.unloading')],
     ['/lots', t('nav.lots')], ['/map', t('nav.map')], ['/takpatti', t('nav.takpatti')], ['/katai', t('nav.katai')], ['/shifting', t('nav.shifting')],
     ['/transfers', t('nav.transfers')], ['/samples', t('nav.samples')], ['/parties', t('nav.parties')], ['/sales', t('nav.sales')],
