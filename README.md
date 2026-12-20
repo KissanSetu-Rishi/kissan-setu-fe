@@ -6,9 +6,10 @@ One installable web app with three shells. The role in the login token decides w
   - **Daily:** home with the ColdXP tabs (pending sauda, overdue, top vyapari and kisan Dr/Cr, takada), requests, kachhi amad, amad, unloading slips, nikasi, chitti bilti, receipt against chitti
   - **Stock:** lots, chamber map, takpatti, katai, shifting and reloading, stock transfer, sample slips
   - **Money:** parties, sauda (with transfer), peshgi and pledge, bardana, advance booking, payments, rent and kiraya wapsi, takada, ledger
-  - **Books:** vouchers (contra, payment, receipt, journal), NEFT / RTGS with the bank upload file, ledger, final books (trial balance, income & expenditure, balance sheet, cash flow, daily summary, monthly balances), reports, automatic vouchers (Dala, interest)
+  - **Books:** vouchers (contra, payment, receipt, journal), NEFT / RTGS with the bank upload file, ledger, final books (trial balance, income & expenditure, balance sheet, cash flow, daily summary, monthly balances), reports, automatic vouchers (Dala, interest), verify vouchers, bank reconciliation, lock & year closing
   - **Reports:** 17 registers, 7 comparison reports, stock summaries (item, variety, grading, chamber, village, party, chamber-wise nikasi, monthly stock for the bank, village index), due lists (kisan, aarti, interest chart), party balances as of a date with a print-every-ledger button, GSTR-1 (B2B, B2CS, HSN, credit notes). Every list downloads as CSV for Excel.
-  - **Setup:** chart of accounts (groups, ledgers, bank accounts, opening balances), masters (item and rent rules, kism, grading, chambers and racks, charge heads, villages, groups, bardana types, labour rates, party rent rates), settings
+  - **Setup:** chart of accounts (groups, ledgers, bank accounts, opening balances), masters (item and rent rules, kism, grading, chambers and racks, charge heads, villages, groups, bardana types, labour rates, party rent rates), settings (store rules, logins with per-user permissions and back-dating limit, audit log)
+  - Staff see only the screens their permissions allow (`src/lib/permissions.ts`); the server enforces the same rules.
 - **Kisan (farmer).** Hindi first, big icons, few numbers on each screen:
   - "Chamber 2 में आपके 285 बोरे हैं"
   - hisaab: what the store owes them, or what they owe the store

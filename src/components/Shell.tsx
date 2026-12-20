@@ -5,12 +5,13 @@ import { Loading } from './ui'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, CalendarCheck, ClipboardList, Cog, FileText, FlaskConical, HandCoins, Home, Inbox,
-  Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse,
+  Lock, CheckCheck, Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse, Building2,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useAuth } from '../lib/auth-context'
 import { setLang } from '../lib/i18n'
 import { useGet, useStore } from '../lib/hooks'
+import { useMe } from '../lib/permissions'
 import type { NotificationRow, RequestRow } from '../lib/types'
 
 interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; badge?: number; group?: string }
@@ -30,7 +31,10 @@ export default function Shell() {
   const nav = useNavigate()
   const store = useStore()
   const isAdmin = user?.role === 'ADMIN'
+  const { canScreen, can } = useMe()
   const pending = useGet<RequestRow[]>(isAdmin ? '/api/requests?status=PENDING' : null, { refetchInterval: 60_000 })
+  // Only the count is wanted: a date range with no vouchers keeps the response small.
+  const unverified = useGet<{ unverified: number }>(isAdmin && can('VERIFY') ? '/api/verify?status=VERIFIED&from=2999-01-01' : null, { refetchInterval: 120_000 })
   const alerts = useGet<NotificationRow[]>(!isAdmin ? '/api/notifications' : null, { refetchInterval: 120_000 })
   const unread = alerts.data?.filter((a) => !a.readAt).length ?? 0
 
@@ -64,6 +68,9 @@ export default function Shell() {
     { to: '/books', label: t('nav.books'), icon: Scale },
     { to: '/reports', label: t('nav.reports'), icon: BarChart3 },
     { to: '/auto-vouchers', label: t('nav.autoVouchers'), icon: Zap },
+    { to: '/verify', label: t('nav.verify'), icon: CheckCheck, badge: unverified.data?.unverified },
+    { to: '/bank-reco', label: t('nav.bankReco'), icon: Building2 },
+    { to: '/period', label: t('nav.period'), icon: Lock },
     { to: '/chart', label: t('nav.chart'), icon: ListTree, group: t('nav.setup') },
     { to: '/masters', label: t('nav.masters'), icon: Warehouse },
     { to: '/settings', label: t('nav.settings'), icon: Cog },
@@ -83,7 +90,11 @@ export default function Shell() {
     { to: '/requests', label: t('nav.requests'), icon: ClipboardList },
     { to: '/alerts', label: t('nav.notifications'), icon: Bell, badge: unread },
   ]
-  const items = isAdmin ? admin : user?.role === 'KISAN' ? kisan : merchant
+  // Each item keeps the heading of its section, so a section still gets its heading when its first screen is hidden.
+  let section: string | undefined
+  const allowed = admin.map((i) => { section = i.group ?? section; return { ...i, group: section } }).filter((i) => canScreen(i.to))
+    .map((i, k, arr) => ({ ...i, group: k === 0 || arr[k - 1].group !== i.group ? i.group : undefined }))
+  const items = isAdmin ? allowed : user?.role === 'KISAN' ? kisan : merchant
 
   const signOut = () => {
     logout()
@@ -141,7 +152,7 @@ export default function Shell() {
 
         {/* Mobile bottom nav (admin gets the first five plus the rest under the sidebar on desktop) */}
         <nav className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-          {(isAdmin ? admin.filter((i) => ['/', '/requests', '/inward', '/indents'].includes(i.to)) : items).map((i) => (
+          {(isAdmin ? allowed.filter((i) => ['/', '/requests', '/inward', '/indents'].includes(i.to)) : items).map((i) => (
             <NavLink key={i.to} to={i.to} end={i.to === '/'}
               className={({ isActive }) => clsx('relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]',
                 isActive ? 'text-brand-800' : 'text-stone-500')}>
@@ -165,17 +176,19 @@ export default function Shell() {
 /** Mobile "More" menu for admins: every section not in the bottom bar. */
 export function AdminMoreMenu() {
   const { t } = useTranslation()
+  const { canScreen } = useMe()
   const links: [string, string][] = [
     ['/gate-passes', t('nav.gatePasses')], ['/chittis', t('nav.chittis')], ['/chitti-receipts', t('nav.receipts')], ['/unloading', t('nav.unloading')],
     ['/lots', t('nav.lots')], ['/map', t('nav.map')], ['/takpatti', t('nav.takpatti')], ['/katai', t('nav.katai')], ['/shifting', t('nav.shifting')],
     ['/transfers', t('nav.transfers')], ['/samples', t('nav.samples')], ['/parties', t('nav.parties')], ['/sales', t('nav.sales')],
     ['/loans', t('nav.loans')], ['/bardana', t('nav.bardana')], ['/bookings', t('nav.bookings')], ['/payments', t('nav.payments')],
-    ['/rent', t('nav.rent')], ['/takada', t('nav.takada')], ['/vouchers', t('nav.vouchers')], ['/neft', t('nav.neft')], ['/ledger', t('nav.ledger')], ['/books', t('nav.books')], ['/reports', t('nav.reports')], ['/auto-vouchers', t('nav.autoVouchers')], ['/chart', t('nav.chart')],
+    ['/rent', t('nav.rent')], ['/takada', t('nav.takada')], ['/vouchers', t('nav.vouchers')], ['/neft', t('nav.neft')], ['/ledger', t('nav.ledger')], ['/books', t('nav.books')], ['/reports', t('nav.reports')], ['/auto-vouchers', t('nav.autoVouchers')],
+    ['/verify', t('nav.verify')], ['/bank-reco', t('nav.bankReco')], ['/period', t('nav.period')], ['/chart', t('nav.chart')],
     ['/masters', t('nav.masters')], ['/settings', t('nav.settings')],
   ]
   return (
     <div className="grid grid-cols-2 gap-3">
-      {links.map(([to, label]) => (
+      {links.filter(([to]) => canScreen(to)).map(([to, label]) => (
         <NavLink key={to} to={to} className="rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium shadow-sm hover:border-brand-600">{label}</NavLink>
       ))}
     </div>

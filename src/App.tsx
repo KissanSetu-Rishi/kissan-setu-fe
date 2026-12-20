@@ -60,6 +60,9 @@ const Vouchers = lazy(() => import('./pages/admin/books/Vouchers'))
 const ChartOfAccounts = lazy(() => import('./pages/admin/books/ChartOfAccounts'))
 const Neft = lazy(() => import('./pages/admin/books/Neft'))
 const AutoVouchers = lazy(() => import('./pages/admin/books/AutoVouchers'))
+const Verify = lazy(() => import('./pages/admin/books/Verify'))
+const BankReco = lazy(() => import('./pages/admin/books/BankReco'))
+const PeriodPage = lazy(() => import('./pages/admin/books/Period'))
 
 /** One app, three shells: the role in the token decides which screens exist. */
 export default function App() {
@@ -123,6 +126,9 @@ export default function App() {
           <Route path="chart" element={<ChartOfAccounts />} />
           <Route path="neft" element={<Neft />} />
           <Route path="auto-vouchers" element={<AutoVouchers />} />
+          <Route path="verify" element={<Verify />} />
+          <Route path="bank-reco" element={<BankReco />} />
+          <Route path="period" element={<PeriodPage />} />
         </>}
         {user.role === 'KISAN' && <>
           <Route index element={<KisanHome />} />
