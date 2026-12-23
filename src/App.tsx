@@ -71,6 +71,9 @@ const BillPage = lazy(() => import('./pages/admin/accounts/BillPage'))
 const Taxes = lazy(() => import('./pages/admin/accounts/Taxes'))
 const StoreLoans = lazy(() => import('./pages/admin/accounts/StoreLoans'))
 const StoreLoanPage = lazy(() => import('./pages/admin/accounts/StoreLoans').then((m) => ({ default: m.StoreLoanPage })))
+const Assets = lazy(() => import('./pages/admin/accounts/Assets'))
+const Salaries = lazy(() => import('./pages/admin/accounts/Salaries'))
+const Owner = lazy(() => import('./pages/admin/accounts/Owner'))
 const PlatformOverview = lazy(() => import('./pages/platform/Overview'))
 const PlatformStores = lazy(() => import('./pages/platform/Stores'))
 const SuperAdmins = lazy(() => import('./pages/platform/SuperAdmins'))
@@ -166,6 +169,9 @@ export default function App() {
           <Route path="accounts/taxes" element={<Taxes />} />
           <Route path="accounts/loans" element={<StoreLoans />} />
           <Route path="accounts/loans/:id" element={<StoreLoanPage />} />
+          <Route path="accounts/assets" element={<Assets />} />
+          <Route path="accounts/salaries" element={<Salaries />} />
+          <Route path="accounts/owner" element={<Owner />} />
         </>}
         {user.role === 'KISAN' && <>
           <Route index element={<KisanHome />} />
