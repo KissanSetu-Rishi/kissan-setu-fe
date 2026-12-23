@@ -86,12 +86,6 @@ export const percent = (basisPoints: number) => `${(basisPoints / 100).toLocaleS
 /** Tax on an amount. Shown as a preview only; the posted figure is always the server's. */
 export const taxOn = (paise: number, basisPoints: number) => Math.round((paise * basisPoints) / 10_000)
 
-/** The last day of a month, `YYYY-MM` in and `YYYY-MM-DD` out. */
-export function monthEnd(month: string): string {
-  const [y, m] = month.split('-').map(Number)
-  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`
-}
-
 /** The latest 31 March on or before a day. */
 export function lastYearEnd(day: string): string {
   const y = Number(day.slice(0, 4))
