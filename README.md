@@ -9,6 +9,7 @@ One installable web app with three shells. The role in the login token decides w
   - **Stock:** lots, chamber map, takpatti, katai, shifting and reloading, stock transfer, sample slips
   - **Money:** parties, sauda (with transfer), peshgi and pledge, bardana, advance booking, payments, rent and kiraya wapsi, takada, ledger
   - **Books:** vouchers (contra, payment, receipt, journal), NEFT / RTGS with the bank upload file, ledger, final books (trial balance, income & expenditure, balance sheet, cash flow, daily summary, monthly balances), reports, automatic vouchers (Dala, interest), verify vouchers, bank reconciliation, lock & year closing
+  - **Store accounts** (needs ACCOUNTS): the store's own money, kept apart from farmers and traders: store position (owns and owes, ageing of bills and invoices, ledger check), supplier bills, store invoices, GST and TDS, loans taken, fixed assets and depreciation, salaries, owner's money and write-offs
   - **Reports:** 17 registers, 7 comparison reports, stock summaries (item, variety, grading, chamber, village, party, chamber-wise nikasi, monthly stock for the bank, village index), due lists (kisan, aarti, interest chart), party balances as of a date with a print-every-ledger button, GSTR-1 (B2B, B2CS, HSN, credit notes). Every list downloads as CSV for Excel.
   - **Setup:** chart of accounts (groups, ledgers, bank accounts, opening balances), masters (item and rent rules, kism, grading, chambers and racks, charge heads, villages, groups, bardana types, labour rates, party rent rates), settings (store rules, logins with per-user permissions and back-dating limit, audit log)
   - Staff see only the screens their permissions allow (`src/lib/permissions.ts`); the server enforces the same rules.
@@ -69,6 +70,8 @@ src/
                 StockOps (katai, shifting, transfer, samples), Parties, PartyDetail, Sales, Loans, Bardana, Payments, Rent, Takada, Ledger,
                 Reports (+ ReportSections), Masters, Settings
   pages/admin/books/  FinalBooks, Vouchers, ChartOfAccounts, Neft (+ party bank accounts card), AutoVouchers
+  pages/admin/accounts/  Position, Bills (supplier bills and store invoices) with BillForm and BillPage, Taxes, StoreLoans, Assets, Salaries, Owner;
+                types, ledger rules and small sums are in lib/store-accounts.ts
   components/DataGrid.tsx  any report rows as a table: columns from the data, ₹ / kg / dates formatted by column name, totals, CSV download
   components/Register.tsx  the shared ColdXP-style register (status tabs, search, list, create form)
   pages/kisan/  KisanHome, KisanLots, KisanMoney
@@ -79,6 +82,8 @@ src/
 
 ## Notes
 
+- **Peshgi.** `principal` is what was given and `outstanding` is what is owed. Only Repay on the loan brings it down; an ordinary receipt does not say which loan it is for.
+- **Undo.** Nothing is edited or deleted. Each store-accounts document has its own cancel or undo; only payments and vouchers are reversed from the ledger.
 - **Units.** Money comes from the API in paise and is shown as ₹ in Indian grouping. Weight comes in grams and is shown in kg.
 - **Bundle size.** Each role's screens load on demand, so a farmer's phone never downloads the admin screens or the chart library.
 - **Language.** The toggle is in the header. Farmers start in Hindi and merchants and admins in English; after that the choice is remembered on the device.
