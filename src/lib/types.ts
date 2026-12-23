@@ -75,7 +75,8 @@ export interface LotDetail extends LotRow {
   movements: Movement[]
   sales?: SaleRow[]
   gatePasses?: GatePassRow[]
-  loans?: LoanRow[]
+  /** The lot's own loan list carries the amount given only, not what is still owed. */
+  loans?: Pick<LoanRow, 'id' | 'loanNo' | 'startDate' | 'principal' | 'rateBpMonthly' | 'status'>[]
   rentBills?: RentBillRow[]
   unbilledBags?: number
   takpattis?: { id: number; takpattiNo: number; takpattiDate: string; position: string | null; bags: number; weightG: number }[]
@@ -245,7 +246,10 @@ export interface LoanRow {
   lotId: number | null
   lotNo: string | null
   startDate: string
+  /** What was given at first; `outstanding` is what is still owed. */
   principal: number
+  principalRepaid: number
+  outstanding: number
   rateBpMonthly: number
   status: 'OPEN' | 'CLOSED'
   closedOn: string | null
@@ -362,7 +366,7 @@ export interface Hisaab {
   rentLines: { lotId: number; lotNo: string; bags: number; rate: number; basis: string; days: number; factor: string; amount: number }[]
   accruedInterest: number
   openLoanPrincipal: number
-  loanLines: { loanId: number; loanNo: number; lotId: number | null; startDate: string; principal: number; rateBpMonthly: number; interestFrom: string; days: number; interest: number; kind: string }[]
+  loanLines: { loanId: number; loanNo: number; lotId: number | null; startDate: string; principal: number; outstanding: number; rateBpMonthly: number; interestFrom: string; days: number; interest: number; kind: string }[]
   net: number
   payableToParty: number
   receivableFromParty: number

@@ -10,7 +10,7 @@ const MONEY = new Set(['rent', 'rate', 'goods', 'commission', 'total', 'received
   'amount', 'principal', 'interestCharged', 'advanceRequired', 'deposited', 'charge', 'quotedRate', 'openLoans', 'interestToDate', 'totalDue',
   'interestPosted', 'interestUnposted', 'interestTotal', 'invoiceValue', 'taxable', 'totalValue', 'value', 'opening', 'debit', 'credit', 'closing',
   'cash', 'bank', 'farmersOwe', 'owedToFarmers', 'tradersOwe', 'loansOut', 'owe', 'owed', 'chittiValue', 'rentBilled', 'paid', 'cashClosing',
-  'inflow', 'outflow'])
+  'inflow', 'outflow', 'outstanding'])
 const SKIP = new Set(['id', 'partyId'])
 
 type Row = Record<string, unknown>

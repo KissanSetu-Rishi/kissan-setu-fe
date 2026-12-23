@@ -27,7 +27,7 @@ export default function KisanMoney() {
               {loans.data.map((l) => (
                 <li key={l.id} className="flex items-center justify-between gap-2">
                   <span>{date(l.startDate, i18n.language)} · {t('common.lot')} {l.lotNo ?? '—'}</span>
-                  <span className="num">{rupees(l.principal)}{l.status === 'OPEN' && <span className="text-xs text-amber-800"> + {rupees(l.accruedInterest)}</span>} <StatusBadge status={l.status} /></span>
+                  <span className="num">{rupees(l.status === 'OPEN' ? l.outstanding : l.principal)}{l.status === 'OPEN' && <span className="text-xs text-amber-800"> + {rupees(l.accruedInterest)}</span>} <StatusBadge status={l.status} /></span>
                 </li>
               ))}
             </ul>

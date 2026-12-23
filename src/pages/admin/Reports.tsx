@@ -134,7 +134,7 @@ function AgeingReport() {
   return <AgeingView a={q.data!} />
 }
 
-interface ExposureRow { id: number; loanNo: number; partyId: number; partyName: string; village: string | null; lotNo: string | null; lotBags: number; startDate: string; principal: number; rateBpMonthly: number; accruedInterest: number; exposure: number; perBag: number | null }
+interface ExposureRow { id: number; loanNo: number; partyId: number; partyName: string; village: string | null; lotNo: string | null; lotBags: number; startDate: string; principal: number; outstanding: number; rateBpMonthly: number; accruedInterest: number; exposure: number; perBag: number | null }
 
 function LoanExposure() {
   const q = useGet<ExposureRow[]>('/api/reports/loans')
@@ -145,7 +145,7 @@ function LoanExposure() {
     <>
       <div className="mb-4 grid grid-cols-3 gap-3">
         <Stat label="Open loans" value={rows.length} />
-        <Stat label="Principal" value={rupees(rows.reduce((s, r) => s + r.principal, 0))} />
+        <Stat label="Principal owed" value={rupees(rows.reduce((s, r) => s + r.outstanding, 0))} />
         <Stat label="Exposure incl. interest" value={rupees(rows.reduce((s, r) => s + r.exposure, 0))} tone="warn" />
       </div>
       <Card pad={false}>
@@ -155,7 +155,8 @@ function LoanExposure() {
           { key: 'l', header: 'Lot', cell: (r) => r.lotNo ?? '—' },
           { key: 'b', header: 'Bags held', align: 'right', cell: (r) => n(Number(r.lotBags)) },
           { key: 'd', header: 'Since', cell: (r) => date(r.startDate) },
-          { key: 'pr', header: 'Principal', align: 'right', cell: (r) => rupees(r.principal) },
+          { key: 'pr', header: 'Given', align: 'right', cell: (r) => rupees(r.principal) },
+          { key: 'o', header: 'Owed', align: 'right', cell: (r) => rupees(r.outstanding) },
           { key: 'pb', header: 'Per bag', align: 'right', cell: (r) => r.perBag ? rupees(r.perBag) : '—' },
           { key: 'i', header: 'Interest', align: 'right', cell: (r) => rupees(r.accruedInterest) },
           { key: 'e', header: 'Exposure', align: 'right', cell: (r) => <b>{rupees(r.exposure)}</b> },

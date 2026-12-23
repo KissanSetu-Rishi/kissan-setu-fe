@@ -60,7 +60,7 @@ export default function LotDetailPage() {
             {l.loans.length === 0 ? <div className="text-sm text-stone-500">{t('lot.noLoan')}</div> : (
               <ul className="space-y-2 text-sm">
                 {l.loans.map((ln) => (
-                  <li key={ln.id} className="flex justify-between"><span>#{ln.loanNo} · {date(ln.startDate, lang)} · {pct(ln.rateBpMonthly)}</span><span className="num">{rupees(ln.principal)} <StatusBadge status={ln.status} /></span></li>
+                  <li key={ln.id} className="flex justify-between"><span>#{ln.loanNo} · {date(ln.startDate, lang)} · {pct(ln.rateBpMonthly)}</span><span className="num">{t('lot.loanGiven', { amount: rupees(ln.principal) })} <StatusBadge status={ln.status} /></span></li>
                 ))}
               </ul>
             )}

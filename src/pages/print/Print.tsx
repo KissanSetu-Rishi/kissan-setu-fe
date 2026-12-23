@@ -231,7 +231,7 @@ export function PrintChitti() {
 interface Preview {
   partyName: string; asOf: string; ledgerBalance: number; unbilledRent: number; accruedInterest: number; openLoanPrincipal: number; net: number; payableToParty: number
   rentLines: { lotNo: string; bags: number; rate: number; days: number; factor: string; amount: number }[]
-  loanLines: { loanNo: number; kind: string; startDate: string; principal: number; rateBpMonthly: number; days: number; interest: number }[]
+  loanLines: { loanNo: number; kind: string; startDate: string; principal: number; outstanding: number; rateBpMonthly: number; days: number; interest: number }[]
 }
 interface StockLine { lotNo: string; inwardDate: string; item: string; variety: string | null; marka: string | null; location: string | null; bags: number; soldBags: number }
 interface ChittiLine { chittiNo: number; date: string; lotNo: string; farmer: string; bags: number; weightG: number; rate: number; total: number; received: number; balance: number; dueDate: string; status: string }
@@ -261,7 +261,7 @@ export function PrintKisanParcha() {
       </>}
       {!!p.loanLines.length && <>
         <div className="mb-1 text-xs font-semibold uppercase">Peshgi and interest / पेशगी और ब्याज</div>
-        <table className="mb-3 w-full text-xs"><tbody>{p.loanLines.map((l) => <tr key={l.loanNo} className="border-b border-dotted border-stone-300"><td className="py-1">#{l.loanNo} {l.kind.toLowerCase()} from {date(l.startDate)}</td><td>{rupees(l.principal)} @ {l.rateBpMonthly / 100}%/month</td><td>{l.days} days</td><td className="num text-right">{rupees(l.interest)}</td></tr>)}</tbody></table>
+        <table className="mb-3 w-full text-xs"><tbody>{p.loanLines.map((l) => <tr key={l.loanNo} className="border-b border-dotted border-stone-300"><td className="py-1">#{l.loanNo} {l.kind.toLowerCase()} from {date(l.startDate)}</td><td>{rupees(l.outstanding)} @ {l.rateBpMonthly / 100}%/month</td><td>{l.days} days</td><td className="num text-right">{rupees(l.interest)}</td></tr>)}</tbody></table>
       </>}
       <Grid rows={[
         ['Ledger balance (khata)', drcr(p.ledgerBalance)],
