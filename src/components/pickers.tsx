@@ -18,8 +18,8 @@ function useDebounced<T>(v: T, ms = 250) {
 }
 
 /** Type-ahead over parties of a role (or of several). Shows balance so the clerk sees who owes what. */
-export function PartyPicker({ role, roles, value, onChange, placeholder, autoFocus }: {
-  role?: PartyRole; /** Several roles at once; the API filters by one, so each is asked for on its own. */ roles?: PartyRole[]; value: Pick<PartyRow, 'id' | 'name' | 'code' | 'village'> | null; onChange: (p: PartyRow | null) => void; placeholder?: string; autoFocus?: boolean
+export function PartyPicker({ role, roles, value, onChange, onNew, placeholder, autoFocus }: {
+  role?: PartyRole; /** Several roles at once; the API filters by one, so each is asked for on its own. */ roles?: PartyRole[]; value: Pick<PartyRow, 'id' | 'name' | 'code' | 'village'> | null; onChange: (p: PartyRow | null) => void; /** Offers "Add a new party" under the results. */ onNew?: () => void; placeholder?: string; autoFocus?: boolean
 }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
@@ -63,6 +63,8 @@ export function PartyPicker({ role, roles, value, onChange, placeholder, autoFoc
             </button>
           ))}
           {loaded && !found.length && <div className="px-3 py-3 text-sm text-stone-500">{t('common.empty')}</div>}
+          {onNew && <button type="button" onClick={() => { setOpen(false); onNew() }}
+            className="sticky bottom-0 w-full border-t border-stone-200 bg-white px-3 py-2 text-left text-sm font-medium text-brand-800 hover:bg-brand-50">+ Add a new party</button>}
         </div>
       )}
     </div>

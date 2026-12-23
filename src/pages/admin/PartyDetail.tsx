@@ -23,6 +23,7 @@ export default function PartyDetail() {
   const [tab, setTab] = useState<'statement' | 'lots' | 'sales' | 'loans'>('statement')
   const [modal, setModal] = useState<'edit' | 'pay' | 'loan' | 'settle' | 'login' | null>(null)
   const hisaab = useGet<Hisaab>(`/api/settlements/${id}`)
+  const { can } = useMe()
   if (party.isLoading) return <Loading />
   if (party.error) return <ErrorBox error={party.error} />
   const p = party.data!
@@ -44,7 +45,12 @@ export default function PartyDetail() {
           {farmer && <Button onClick={() => setModal('settle')}>Hisaab / settle</Button>}
         </>} />
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">{hisaab.data && <HisaabCard h={hisaab.data} />}</div>
+        <div className="lg:col-span-1">{hisaab.data && (storeSide ? (
+          <Card title="Khata">
+            <div className="num text-2xl font-semibold">{rupees(Math.abs(hisaab.data.ledgerBalance))}</div>
+            <div className="text-sm text-stone-500">{hisaab.data.ledgerBalance > 0 ? 'with them as an advance, or owed to the store' : hisaab.data.ledgerBalance < 0 ? 'the store owes them' : 'settled'}</div>
+            {can('ACCOUNTS') && <Link className="mt-3 block text-sm text-brand-800 underline" to={supplier ? `/accounts/bills?state=&partyId=${p.id}` : '/accounts/salaries'}>{supplier ? 'Their bills' : 'Salary slips'}</Link>}
+          </Card>) : <HisaabCard h={hisaab.data} />)}</div>
         <div className="space-y-4 lg:col-span-2">
           <Card title="Details">
             <KV items={[['Phone', p.phone ?? '—'], ['Village', p.village ?? '—'], ['Post', p.post ?? '—'], ['District', p.district ?? '—'], ['PAN', p.pan ?? '—'],
@@ -131,9 +137,9 @@ export function LoansTable({ rows, onClose, onRepay }: { rows: LoanRow[]; onClos
       { key: 'p', header: t('common.farmer'), cell: (l) => <Link to={`/parties/${l.partyId}`} className="text-brand-800">{l.partyName}</Link> },
       { key: 'l', header: t('common.lot'), cell: (l) => l.lotId ? <Link to={`/lots/${l.lotId}`} className="text-brand-800">{l.lotNo}</Link> : '—' },
       { key: 'd', header: 'Given on', cell: (l) => date(l.startDate) },
-      { key: 'a', header: 'Given', align: 'right', cell: (l) => rupees(l.principal) },
       { key: 'o', header: 'Owed', align: 'right', cell: (l) => l.status === 'OPEN'
-        ? <span><b>{rupees(l.outstanding)}</b>{l.principalRepaid > 0 && <div className="text-xs text-stone-500">{rupees(l.principalRepaid)} paid back</div>}</span> : '—' },
+        ? <span><b>{rupees(l.outstanding)}</b>{l.principalRepaid > 0 && <div className="whitespace-nowrap text-xs text-stone-500">of {rupees(l.principal)}</div>}</span>
+        : <span className="whitespace-nowrap text-stone-500">{rupees(l.principal)} given</span> },
       { key: 'r', header: 'Rate', align: 'right', cell: (l) => `${(l.rateBpMonthly / 100).toFixed(2)}%/m` },
       { key: 'i', header: 'Interest posted', align: 'right', cell: (l) => rupees(l.interestCharged) },
       { key: 'ac', header: 'Accrued now', align: 'right', cell: (l) => rupees(l.accruedInterest) },

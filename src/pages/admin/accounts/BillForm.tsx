@@ -56,9 +56,8 @@ export function BillForm({ kind, party: initial, onClose, onSaved }: { kind: Bil
           <Button disabled={!ready} loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: (r) => { onClose(); onSaved(r.id) } })}>{bill ? 'Enter bill' : 'Raise invoice'}</Button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={bill ? 'Supplier *' : 'Customer *'} className="sm:col-span-2"
-            hint={<>Farmers and traders are not listed: their khata is settled through hisaab and chittis.
-              {can('MASTERS') && !who && <button type="button" className="ml-1 text-brand-800 underline" onClick={() => setAdding(true)}>Add a new party</button>}</>}>
-            <PartyPicker roles={BILL_ROLES} value={who} onChange={setWho} /></Field>
+            hint="Farmers and traders are not listed: their khata is settled through hisaab and chittis.">
+            <PartyPicker roles={BILL_ROLES} value={who} onChange={setWho} onNew={can('MASTERS') ? () => setAdding(true) : undefined} /></Field>
           <Field label={bill ? "Supplier's bill no." : 'Their order / reference no.'}><Input value={f.partyRef} onChange={(e) => set({ partyRef: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={bill ? 'Bill date' : 'Invoice date'}><Input type="date" value={f.date} onChange={(e) => set({ date: e.target.value })} /></Field>
