@@ -35,7 +35,7 @@ export default function FinalBooks() {
   )
 }
 
-interface TbAccount { id: number; name: string; code: string; opening: number; debit: number; credit: number; closing: number }
+interface TbAccount { id: number; /** Empty when the account sits directly in the main group. */ subGroup?: string | null; name: string; code: string; opening: number; debit: number; credit: number; closing: number }
 interface TbGroup { groupId: number; group: string; nature: string; accounts: TbAccount[]; opening: number; debit: number; credit: number; closing: number; count: number }
 interface Tb { groups: TbGroup[]; totalDebit: number; totalCredit: number; closingDebit: number; closingCredit: number; balanced: boolean }
 
@@ -68,7 +68,7 @@ function TrialBalance({ from, to }: { from: string; to: string }) {
                 </tr>
                 {g.accounts.map((a) => (
                   <tr key={a.id} className="border-b border-stone-100">
-                    <td className="px-3 py-1 pl-8">{a.name}</td>
+                    <td className="px-3 py-1 pl-8">{a.name}{a.subGroup && <span className="ml-2 text-xs text-stone-500">{a.subGroup}</span>}</td>
                     <td className="num px-3 text-right">{dr(a.opening)}</td><td className="num px-3 text-right">{cr(a.opening)}</td>
                     <td className="num px-3 text-right">{a.debit ? rupees(a.debit) : ''}</td><td className="num px-3 text-right">{a.credit ? rupees(a.credit) : ''}</td>
                     <td className="num px-3 text-right">{dr(a.closing)}</td><td className="num px-3 text-right">{cr(a.closing)}</td>

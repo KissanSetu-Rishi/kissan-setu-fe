@@ -237,6 +237,9 @@ export interface ChittiRow {
   receipts?: { receiptNo: number; payDate: string; mode: string; amount: number }[]
 }
 
+/** Backend: finance/VoucherType.java. */
+export const VOUCHER_TYPES = ['RENT', 'LOAN', 'INTEREST', 'SALE', 'RECEIPT', 'PAYMENT', 'CHARGE', 'PURCHASE', 'INVOICE', 'JOURNAL', 'CONTRA', 'REVERSAL', 'CLOSING', 'LEGACY'] as const
+
 export interface LoanRow {
   id: number
   loanNo: number

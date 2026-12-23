@@ -149,7 +149,8 @@ export function PartyBalances() {
         {bar}
         <div className="flex gap-2 border-b border-stone-100 p-3">
           <Select className="w-44" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="FARMER">Farmers</option><option value="MERCHANT">Merchants</option><option value="OTHER">Others</option><option value="LABOUR">Staff / labour</option><option value="">All</option>
+            <option value="FARMER">Farmers</option><option value="MERCHANT">Merchants</option><option value="SUPPLIER">Suppliers</option><option value="EMPLOYEE">Employees</option>
+            <option value="TRANSPORTER">Transporters</option><option value="LABOUR">Labour</option><option value="OTHER">Others</option><option value="">All</option>
           </Select>
           <Select className="w-44" value={sign} onChange={(e) => setSign(e.target.value)}>
             <option value="">Dr and Cr</option><option value="DR">Only Dr (owe us)</option><option value="CR">Only Cr (we owe)</option>
@@ -182,7 +183,7 @@ export function Gstr1() {
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
         Return period <div className="w-48"><Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></div>
-        <span className="text-stone-500">Outward supplies come from rent bills; set the GST rate and HSN/SAC on each item in Masters.</span>
+        <span className="text-stone-500">Outward supplies are rent bills (GST rate and HSN/SAC come from each item in Masters) and the store's own invoices, numbered S1, S2 and so on.</span>
       </div>
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} /> : d && <>
         <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">

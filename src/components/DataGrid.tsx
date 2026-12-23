@@ -29,6 +29,8 @@ function cell(key: string, v: unknown): string {
   if ((key === 'weightG' || key.endsWith('WeightG')) && !isNaN(Number(v))) return kg(Number(v))
   if (key === 'rateBp' || key === 'rateBpMonthly') return `${Number(v) / 100}%`
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return date(v)
+  // Document numbers are names, not amounts: rent bills run 1, 2, ... and store invoices S1, S2, ...
+  if (/No$/.test(key)) return String(v)
   if (typeof v === 'number' || (typeof v === 'string' && /^-?\d+$/.test(v))) return n(Number(v))
   return String(v)
 }

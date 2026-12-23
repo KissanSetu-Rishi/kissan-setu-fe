@@ -3,6 +3,7 @@ import { api, qs } from '../../../lib/api'
 import { useAction, useGet } from '../../../lib/hooks'
 import { date, dateTime, rupees } from '../../../lib/format'
 import { Badge, Button, Card, ErrorBox, Loading, Modal, PageHeader, Select, Table, Tabs } from '../../../components/ui'
+import { VOUCHER_TYPES } from '../../../lib/types'
 import { Period } from './common'
 
 interface VRow {
@@ -11,8 +12,6 @@ interface VRow {
 }
 interface VDetail { id: number; voucherNo: number; date: string; type: string; narration: string | null; createdBy: string | null; verifiedBy: string | null; verifiedAt: string | null
   lines: { account: string; code: string | null; debit: number; credit: number; lotNo: string | null }[] }
-
-const TYPES = ['RENT', 'LOAN', 'INTEREST', 'SALE', 'RECEIPT', 'PAYMENT', 'CHARGE', 'JOURNAL', 'CONTRA', 'REVERSAL', 'CLOSING', 'LEGACY']
 
 /** Maker-checker: a second login looks over each voucher and marks it verified. */
 export default function Verify() {
@@ -39,7 +38,7 @@ export default function Verify() {
         <Tabs value={status} onChange={(v) => { setStatus(v); setPicked(new Set()) }} items={[{ value: 'UNVERIFIED', label: 'Waiting' }, { value: 'VERIFIED', label: 'Verified' }, { value: 'ALL', label: 'All' }]} />
         <Period from={from} to={to} onFrom={setFrom} onTo={setTo} />
         <label className="text-xs text-stone-500">Type<Select className="w-36" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</Select></label>
+          <option value="">All types</option>{VOUCHER_TYPES.map((t) => <option key={t}>{t}</option>)}</Select></label>
       </div>
       <Card pad={false}>
         {q.isLoading ? <Loading /> : q.error ? <div className="p-4"><ErrorBox error={q.error} /></div> : (

@@ -7,6 +7,7 @@ import { api, qs } from '../../lib/api'
 import { useAction, useGet } from '../../lib/hooks'
 import { moneyBody, newMoney } from '../../lib/money'
 import { useMe } from '../../lib/permissions'
+import { PARTY_ROLES, type PartyRole } from '../../lib/party-roles'
 import type { Hisaab, LoanRow, LotRow, Page, Party, SaleRow } from '../../lib/types'
 import { date, drcr, location, n, rupees, today, toPaise } from '../../lib/format'
 import { Badge, Button, Card, ErrorBox, Field, Input, KV, Loading, Modal, PageHeader, Select, StatusBadge, Table, Tabs } from '../../components/ui'
@@ -27,17 +28,19 @@ export default function PartyDetail() {
   const p = party.data!
   const farmer = p.role === 'FARMER'
   const merchant = p.role === 'MERCHANT'
+  const supplier = p.role === 'SUPPLIER'
+  const storeSide = supplier || p.role === 'EMPLOYEE'
 
   return (
     <>
       <PageHeader title={<span>{p.name} <span className="text-base font-normal text-stone-500">· {p.code}</span></span>}
-        subtitle={[p.role, p.fatherName && `S/o ${p.fatherName}`, p.village, p.phone].filter(Boolean).join(' · ')}
+        subtitle={[PARTY_ROLES[p.role as PartyRole] ?? p.role, p.fatherName && `S/o ${p.fatherName}`, p.village, p.phone].filter(Boolean).join(' · ')}
         actions={<>
           <Button variant="secondary" onClick={() => setModal('edit')}>{t('common.edit')}</Button>
           {(farmer || merchant) && <Button variant="secondary" onClick={() => setModal('login')}><KeyRound className="size-4" /> App login</Button>}
           <Button variant="secondary" onClick={() => setModal('pay')}>Payment</Button>
           {farmer && <Button variant="secondary" onClick={() => setModal('loan')}>Peshgi</Button>}
-          <a href={`/print/${farmer ? 'kisan-parcha' : 'vyapari-parcha'}/${p.id}`} target="_blank" rel="noreferrer"><Button variant="secondary"><Printer className="size-4" /> {farmer ? 'Kisan parcha' : 'Vyapari parcha'}</Button></a>
+          {!storeSide && <a href={`/print/${farmer ? 'kisan-parcha' : 'vyapari-parcha'}/${p.id}`} target="_blank" rel="noreferrer"><Button variant="secondary"><Printer className="size-4" /> {farmer ? 'Kisan parcha' : 'Vyapari parcha'}</Button></a>}
           {farmer && <Button onClick={() => setModal('settle')}>Hisaab / settle</Button>}
         </>} />
       <div className="grid gap-4 lg:grid-cols-3">
@@ -45,14 +48,15 @@ export default function PartyDetail() {
         <div className="space-y-4 lg:col-span-2">
           <Card title="Details">
             <KV items={[['Phone', p.phone ?? '—'], ['Village', p.village ?? '—'], ['Post', p.post ?? '—'], ['District', p.district ?? '—'], ['PAN', p.pan ?? '—'],
-              ...(merchant ? [['Firm / contact', p.firmName ?? '—'], ['GSTIN', p.gstin ?? '—']] as [string, string][] : [])]} />
+              ...(merchant || supplier ? [['Firm / contact', p.firmName ?? '—'], ['GSTIN', p.gstin ?? '—']] as [string, string][] : []),
+              ...(supplier ? [['State', p.state ?? '—']] as [string, string][] : [])]} />
           </Card>
           <PartyBanks partyId={p.id} />
         </div>
       </div>
       <div className="mt-4">
-        <Tabs value={tab} onChange={setTab} items={[{ value: 'statement', label: t('nav.statement') }, { value: 'lots', label: t('nav.lots') },
-          { value: 'sales', label: t('nav.sales') }, ...(farmer ? [{ value: 'loans' as const, label: t('nav.loans') }] : [])]} />
+        <Tabs value={tab} onChange={setTab} items={[{ value: 'statement', label: t('nav.statement') },
+          ...(storeSide ? [] : [{ value: 'lots' as const, label: t('nav.lots') }, { value: 'sales' as const, label: t('nav.sales') }]), ...(farmer ? [{ value: 'loans' as const, label: t('nav.loans') }] : [])]} />
         {tab === 'statement' && <Card pad={false} actions={<a href={`/print/statement/${p.id}`} target="_blank" rel="noreferrer"><Button size="sm" variant="secondary"><Printer className="size-4" /> {t('common.print')}</Button></a>} title={t('nav.statement')}><StatementView partyId={p.id} /></Card>}
         {tab === 'lots' && <PartyLots partyId={p.id} />}
         {tab === 'sales' && <PartySales partyId={p.id} />}
@@ -169,18 +173,20 @@ export function RepayLoan({ loan, onClose }: { loan: LoanRow; onClose: () => voi
 
 export function PaymentModal({ party, hisaab, onClose }: { party: Party; hisaab?: Hisaab; onClose: () => void }) {
   const { t } = useTranslation()
+  // The store pays its suppliers and staff, also when they already hold an advance.
+  const storeSide = party.role === 'SUPPLIER' || party.role === 'EMPLOYEE'
   const owes = (hisaab?.ledgerBalance ?? 0) > 0
-  const [f, setF] = useState({ direction: owes || party.role === 'MERCHANT' ? 'IN' : 'OUT', mode: 'CASH', amount: '', date: today(), reference: '', narration: '' })
-  const save = useAction(() => api.post('/api/payments', { partyId: party.id, direction: f.direction, mode: f.mode, amount: toPaise(f.amount), date: f.date, reference: f.reference || null, narration: f.narration || null }),
+  const [f, setF] = useState({ direction: !storeSide && (owes || party.role === 'MERCHANT') ? 'IN' : 'OUT', amount: '', reference: '', narration: '' })
+  const [money, setMoney] = useState(() => newMoney('CASH'))
+  const save = useAction(() => api.post('/api/payments', { partyId: party.id, direction: f.direction, amount: toPaise(f.amount), ...moneyBody(money), reference: f.reference || null, narration: f.narration || null }),
     `${f.direction === 'IN' ? 'Received' : 'Paid'} ${rupees(toPaise(f.amount))}`)
   return (
     <Modal open onClose={onClose} title={`Payment · ${party.name}`} footer={<Button disabled={!f.amount} loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: onClose })}>{t('common.save')}</Button>}>
-      <div className="mb-3 text-sm text-stone-600">Ledger balance: <b>{drcr(hisaab?.ledgerBalance ?? 0)}</b></div>
+      {hisaab && <div className="mb-3 text-sm text-stone-600">Ledger balance: <b>{drcr(hisaab.ledgerBalance)}</b></div>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Direction"><Select value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value })}><option value="IN">Received from party</option><option value="OUT">Paid to party</option></Select></Field>
-        <Field label={t('common.mode')}><Select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{['CASH', 'UPI', 'BANK', 'CHEQUE'].map((m) => <option key={m}>{m}</option>)}</Select></Field>
         <Field label="Amount (₹)"><Input type="number" min={1} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} autoFocus /></Field>
-        <Field label={t('common.date')}><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+        <MoneyFields value={money} onChange={setMoney} into={f.direction === 'IN'} />
         <Field label={t('common.reference')} hint="UTR / cheque no."><Input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
         <Field label={t('common.narration')}><Input value={f.narration} onChange={(e) => setF({ ...f, narration: e.target.value })} /></Field>
       </div>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { qs } from '../lib/api'
+import { useQueries } from '@tanstack/react-query'
+import { api, qs } from '../lib/api'
+import { PARTY_ROLES, type PartyRole } from '../lib/party-roles'
 import { useCatalog, useGet } from '../lib/hooks'
 import type { LotRow, Page, PartyRow } from '../lib/types'
 import { drcr, location, n } from '../lib/format'
@@ -15,15 +17,20 @@ function useDebounced<T>(v: T, ms = 250) {
   return d
 }
 
-/** Type-ahead over parties of a role. Shows balance so the clerk sees who owes what. */
-export function PartyPicker({ role, value, onChange, placeholder, autoFocus }: {
-  role?: 'FARMER' | 'MERCHANT' | 'TRANSPORTER' | 'LABOUR' | 'OTHER'; value: PartyRow | null; onChange: (p: PartyRow | null) => void; placeholder?: string; autoFocus?: boolean
+/** Type-ahead over parties of a role (or of several). Shows balance so the clerk sees who owes what. */
+export function PartyPicker({ role, roles, value, onChange, placeholder, autoFocus }: {
+  role?: PartyRole; /** Several roles at once; the API filters by one, so each is asked for on its own. */ roles?: PartyRole[]; value: PartyRow | null; onChange: (p: PartyRow | null) => void; placeholder?: string; autoFocus?: boolean
 }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const dq = useDebounced(q)
-  const list = useGet<Page<PartyRow>>(open ? `/api/parties${qs({ role, q: dq, size: 12 })}` : null)
+  const lists = useQueries({ queries: (roles ?? [role]).map((r) => {
+    const path = `/api/parties${qs({ role: r, q: dq, size: 12 })}`
+    return { queryKey: [path], queryFn: () => api.get<Page<PartyRow>>(path), enabled: open }
+  }) })
+  const found = lists.flatMap((l) => l.data?.content ?? [])
+  const loaded = lists.every((l) => l.data)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
@@ -33,7 +40,7 @@ export function PartyPicker({ role, value, onChange, placeholder, autoFocus }: {
   if (value) {
     return (
       <div className="flex h-10 items-center justify-between rounded-lg border border-brand-600 bg-brand-50 px-3 text-sm">
-        <span className="truncate"><b>{value.name}</b> <span className="text-stone-500">{value.code} · {value.village}</span></span>
+        <span className="truncate"><b>{value.name}</b> <span className="text-stone-500">{[value.code, value.village].filter(Boolean).join(' · ')}</span></span>
         <button type="button" className="text-xs text-brand-800 underline" onClick={() => onChange(null)}>{t('common.edit')}</button>
       </div>
     )
@@ -42,20 +49,20 @@ export function PartyPicker({ role, value, onChange, placeholder, autoFocus }: {
     <div className="relative" ref={box}>
       <Input value={q} autoFocus={autoFocus} placeholder={placeholder ?? t('common.search')} onFocus={() => setOpen(true)}
         onChange={(e) => { setQ(e.target.value); setOpen(true) }}
-        onKeyDown={(e) => { if (e.key === 'Enter' && list.data?.content[0]) { e.preventDefault(); onChange(list.data.content[0]); setOpen(false) } }} />
+        onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { e.preventDefault(); onChange(found[0]); setOpen(false) } }} />
       {open && (
         <div className="absolute z-40 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border border-stone-200 bg-white shadow-lg">
-          {list.data?.content.map((p) => (
+          {found.map((p) => (
             <button type="button" key={p.id} onClick={() => { onChange(p); setOpen(false) }}
               className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-brand-50">
               <span className="min-w-0">
                 <span className="block truncate font-medium">{p.name}</span>
-                <span className="block truncate text-xs text-stone-500">{p.code} · {p.village ?? '—'} · {p.phone ?? ''}</span>
+                <span className="block truncate text-xs text-stone-500">{roles && `${PARTY_ROLES[p.role as PartyRole] ?? p.role} · `}{p.code} · {p.village ?? '—'} · {p.phone ?? ''}</span>
               </span>
               <span className="num shrink-0 text-xs text-stone-600">{drcr(Number(p.balance))}</span>
             </button>
           ))}
-          {list.data && !list.data.content.length && <div className="px-3 py-3 text-sm text-stone-500">{t('common.empty')}</div>}
+          {loaded && !found.length && <div className="px-3 py-3 text-sm text-stone-500">{t('common.empty')}</div>}
         </div>
       )}
     </div>
