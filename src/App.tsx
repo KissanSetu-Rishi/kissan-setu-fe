@@ -65,6 +65,8 @@ const AutoVouchers = lazy(() => import('./pages/admin/books/AutoVouchers'))
 const Verify = lazy(() => import('./pages/admin/books/Verify'))
 const BankReco = lazy(() => import('./pages/admin/books/BankReco'))
 const PeriodPage = lazy(() => import('./pages/admin/books/Period'))
+const Bills = lazy(() => import('./pages/admin/accounts/Bills'))
+const BillPage = lazy(() => import('./pages/admin/accounts/BillPage'))
 const PlatformOverview = lazy(() => import('./pages/platform/Overview'))
 const PlatformStores = lazy(() => import('./pages/platform/Stores'))
 const SuperAdmins = lazy(() => import('./pages/platform/SuperAdmins'))
@@ -152,6 +154,10 @@ export default function App() {
           <Route path="verify" element={<Verify />} />
           <Route path="bank-reco" element={<BankReco />} />
           <Route path="period" element={<PeriodPage />} />
+          <Route path="accounts/bills" element={<Bills key="bills" kind="BILL" />} />
+          <Route path="accounts/bills/:id" element={<BillPage />} />
+          <Route path="accounts/invoices" element={<Bills key="invoices" kind="INVOICE" />} />
+          <Route path="accounts/invoices/:id" element={<BillPage />} />
         </>}
         {user.role === 'KISAN' && <>
           <Route index element={<KisanHome />} />

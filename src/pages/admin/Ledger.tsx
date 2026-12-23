@@ -49,7 +49,7 @@ function DayBook() {
                 <div className="text-sm"><span className="font-medium">V{e.voucherNo}</span> <Badge>{e.voucherType}</Badge> <span className="text-stone-500">{date(e.date)}</span> · {e.narration}
                   {truthy(e.reversed) && <Badge className="ml-1" tone="CANCELLED">reversed</Badge>}</div>
                 <div className="flex items-center gap-2 text-xs text-stone-500">{e.createdByName}
-                  {!truthy(e.reversed) && e.voucherType !== 'REVERSAL' && ['payment', 'charge', 'journal'].includes(e.sourceDocType ?? '') &&
+                  {!truthy(e.reversed) && e.voucherType !== 'REVERSAL' && ['payment', 'charge', 'journal', 'voucher'].includes(e.sourceDocType ?? '') &&
                     <Button size="sm" variant="ghost" onClick={() => setRev(e)}>Reverse</Button>}</div>
               </div>
               <table className="mt-1 w-full text-sm">

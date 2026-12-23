@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, CalendarCheck, ClipboardList, Cog, FileText, FlaskConical, HandCoins, Home, Inbox,
   Lock, CheckCheck, Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse, Building2, LayoutDashboard, Network, UserCog, CircleUser,
+  ReceiptText, FileOutput,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useAuth } from '../lib/auth-context'
@@ -75,6 +76,8 @@ export default function Shell() {
     { to: '/verify', label: t('nav.verify'), icon: CheckCheck, badge: unverified.data?.unverified },
     { to: '/bank-reco', label: t('nav.bankReco'), icon: Building2 },
     { to: '/period', label: t('nav.period'), icon: Lock },
+    { to: '/accounts/bills', label: t('nav.storeBills'), icon: ReceiptText, group: t('nav.accountsGroup') },
+    { to: '/accounts/invoices', label: t('nav.storeInvoices'), icon: FileOutput },
     { to: '/chart', label: t('nav.chart'), icon: ListTree, group: t('nav.setup') },
     { to: '/masters', label: t('nav.masters'), icon: Warehouse },
     { to: '/settings', label: t('nav.settings'), icon: Cog },
@@ -195,7 +198,8 @@ export function AdminMoreMenu() {
     ['/transfers', t('nav.transfers')], ['/samples', t('nav.samples')], ['/parties', t('nav.parties')], ['/sales', t('nav.sales')],
     ['/loans', t('nav.loans')], ['/bardana', t('nav.bardana')], ['/bookings', t('nav.bookings')], ['/payments', t('nav.payments')],
     ['/rent', t('nav.rent')], ['/takada', t('nav.takada')], ['/vouchers', t('nav.vouchers')], ['/neft', t('nav.neft')], ['/ledger', t('nav.ledger')], ['/books', t('nav.books')], ['/reports', t('nav.reports')], ['/auto-vouchers', t('nav.autoVouchers')],
-    ['/verify', t('nav.verify')], ['/bank-reco', t('nav.bankReco')], ['/period', t('nav.period')], ['/chart', t('nav.chart')],
+    ['/verify', t('nav.verify')], ['/bank-reco', t('nav.bankReco')], ['/period', t('nav.period')],
+    ['/accounts/bills', t('nav.storeBills')], ['/accounts/invoices', t('nav.storeInvoices')], ['/chart', t('nav.chart')],
     ['/masters', t('nav.masters')], ['/settings', t('nav.settings')],
   ]
   return (

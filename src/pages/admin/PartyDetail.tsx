@@ -171,12 +171,12 @@ export function RepayLoan({ loan, onClose }: { loan: LoanRow; onClose: () => voi
   )
 }
 
-export function PaymentModal({ party, hisaab, onClose }: { party: Party; hisaab?: Hisaab; onClose: () => void }) {
+export function PaymentModal({ party, hisaab, direction, onClose }: { party: Party; hisaab?: Hisaab; direction?: 'IN' | 'OUT'; onClose: () => void }) {
   const { t } = useTranslation()
   // The store pays its suppliers and staff, also when they already hold an advance.
   const storeSide = party.role === 'SUPPLIER' || party.role === 'EMPLOYEE'
   const owes = (hisaab?.ledgerBalance ?? 0) > 0
-  const [f, setF] = useState({ direction: !storeSide && (owes || party.role === 'MERCHANT') ? 'IN' : 'OUT', amount: '', reference: '', narration: '' })
+  const [f, setF] = useState<{ direction: string; amount: string; reference: string; narration: string }>({ direction: direction ?? (!storeSide && (owes || party.role === 'MERCHANT') ? 'IN' : 'OUT'), amount: '', reference: '', narration: '' })
   const [money, setMoney] = useState(() => newMoney('CASH'))
   const save = useAction(() => api.post('/api/payments', { partyId: party.id, direction: f.direction, amount: toPaise(f.amount), ...moneyBody(money), reference: f.reference || null, narration: f.narration || null }),
     `${f.direction === 'IN' ? 'Received' : 'Paid'} ${rupees(toPaise(f.amount))}`)

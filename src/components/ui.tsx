@@ -76,6 +76,7 @@ const tones: Record<string, string> = {
   PENDING: 'bg-amber-50 text-amber-800 ring-amber-200', POSTED: 'bg-brand-50 text-brand-800 ring-brand-200', REJECTED: 'bg-red-50 text-red-700 ring-red-200',
   CANCELLED: 'bg-stone-100 text-stone-600 ring-stone-200', CONFIRMED: 'bg-sky-50 text-sky-800 ring-sky-200', DISPATCHED: 'bg-amber-50 text-amber-800 ring-amber-200',
   PAID: 'bg-brand-50 text-brand-800 ring-brand-200', OPEN: 'bg-amber-50 text-amber-800 ring-amber-200', CLOSED: 'bg-stone-100 text-stone-600 ring-stone-200',
+  PART_PAID: 'bg-sky-50 text-sky-800 ring-sky-200', OVERDUE: 'bg-red-50 text-red-700 ring-red-200', IN_USE: 'bg-brand-50 text-brand-800 ring-brand-200',
   IN: 'bg-brand-50 text-brand-800 ring-brand-200', OUT_PAY: 'bg-red-50 text-red-700 ring-red-200',
 }
 

@@ -19,7 +19,7 @@ function useDebounced<T>(v: T, ms = 250) {
 
 /** Type-ahead over parties of a role (or of several). Shows balance so the clerk sees who owes what. */
 export function PartyPicker({ role, roles, value, onChange, placeholder, autoFocus }: {
-  role?: PartyRole; /** Several roles at once; the API filters by one, so each is asked for on its own. */ roles?: PartyRole[]; value: PartyRow | null; onChange: (p: PartyRow | null) => void; placeholder?: string; autoFocus?: boolean
+  role?: PartyRole; /** Several roles at once; the API filters by one, so each is asked for on its own. */ roles?: PartyRole[]; value: Pick<PartyRow, 'id' | 'name' | 'code' | 'village'> | null; onChange: (p: PartyRow | null) => void; placeholder?: string; autoFocus?: boolean
 }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
