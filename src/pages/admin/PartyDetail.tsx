@@ -137,9 +137,7 @@ export function LoansTable({ rows, onClose, onRepay }: { rows: LoanRow[]; onClos
       { key: 'p', header: t('common.farmer'), cell: (l) => <Link to={`/parties/${l.partyId}`} className="text-brand-800">{l.partyName}</Link> },
       { key: 'l', header: t('common.lot'), cell: (l) => l.lotId ? <Link to={`/lots/${l.lotId}`} className="text-brand-800">{l.lotNo}</Link> : '—' },
       { key: 'd', header: 'Given on', cell: (l) => date(l.startDate) },
-      { key: 'o', header: 'Owed', align: 'right', cell: (l) => l.status === 'OPEN'
-        ? <span><b>{rupees(l.outstanding)}</b>{l.principalRepaid > 0 && <div className="whitespace-nowrap text-xs text-stone-500">of {rupees(l.principal)}</div>}</span>
-        : <span className="whitespace-nowrap text-stone-500">{rupees(l.principal)} given</span> },
+      { key: 'o', header: 'Owed', align: 'right', cell: (l) => <span><b>{rupees(l.outstanding)}</b>{l.outstanding !== l.principal && <div className="whitespace-nowrap text-xs text-stone-500">of {rupees(l.principal)}</div>}</span> },
       { key: 'r', header: 'Rate', align: 'right', cell: (l) => `${(l.rateBpMonthly / 100).toFixed(2)}%/m` },
       { key: 'i', header: 'Interest posted', align: 'right', cell: (l) => rupees(l.interestCharged) },
       { key: 'ac', header: 'Accrued now', align: 'right', cell: (l) => rupees(l.accruedInterest) },

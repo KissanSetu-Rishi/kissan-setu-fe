@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, qs } from '../../lib/api'
 import { useAction, useGet } from '../../lib/hooks'
@@ -46,12 +46,13 @@ export default function Payments() {
   )
 }
 
-export function ReverseModal({ entryId, label, onClose }: { entryId: number; label: string; onClose: () => void }) {
+export function ReverseModal({ entryId, label, onClose, children }: { entryId: number; label: string; onClose: () => void; children?: ReactNode }) {
   const [reason, setReason] = useState('')
   const go = useAction(() => api.post(`/api/ledger/entries/${entryId}/reverse`, { reason }), 'Reversal posted')
   return (
     <Modal open onClose={onClose} title={`Reverse ${label}?`} footer={<Button variant="danger" disabled={!reason} loading={go.isPending} onClick={() => go.mutate(undefined, { onSuccess: onClose })}>Post reversal</Button>}>
       <p className="mb-3 text-sm">Nothing is deleted: a mirror-image voucher is posted and both stay in the books.</p>
+      {children}
       <Field label="Reason *"><Input value={reason} onChange={(e) => setReason(e.target.value)} autoFocus /></Field>
     </Modal>
   )

@@ -20,7 +20,7 @@ const en = {
     accept: 'Accept offer', accepted: 'You accepted', offerFrom: 'Offer from {{name}}',
     deposited: '{{bags}} deposited', sold: '{{bags}} sold',
   },
-  lot: { deposited: 'Deposited', owner: 'Owner', grading: 'Grading', catalogue: 'Catalogue', listed: 'Listed', rent: 'Rent', rentBilled: 'Billed', rentNotBilled: 'Not billed yet', splitFrom: 'Split from', parentLot: 'parent lot', movements: 'Stock movements', parties: 'Parties', liftedBy: 'Lifted by', vehicle: 'Vehicle', buyer: 'Buyer', noLoan: 'No peshgi on this lot', loanGiven: '{{amount}} given', rentBill: 'Rent bill' },
+  lot: { deposited: 'Deposited', owner: 'Owner', grading: 'Grading', catalogue: 'Catalogue', listed: 'Listed', rent: 'Rent', rentBilled: 'Billed', rentNotBilled: 'Not billed yet', splitFrom: 'Split from', parentLot: 'parent lot', movements: 'Stock movements', parties: 'Parties', liftedBy: 'Lifted by', vehicle: 'Vehicle', buyer: 'Buyer', noLoan: 'No peshgi on this lot', loanOwed: '{{amount}} owed', rentBill: 'Rent bill' },
   hisaab: { rentToBill: 'Rent to bill', interest: 'Peshgi interest', openPrincipal: 'Open peshgi principal {{amount}} (already in the balance)' },
   merchant: { openSaudas: 'Open saudas', payable: 'Payable', overdue: 'Overdue', nextDue: 'Next due', readyToLift: 'Ready to lift', catalogue: 'Lots on offer', makeOffer: 'Make offer', liftRequest: 'Request dispatch', onHold: 'On hold (loan)', ageing: 'Dues ageing' },
 }
@@ -45,7 +45,7 @@ const hi: Dict = {
     accept: 'प्रस्ताव मानें', accepted: 'आपने माना', offerFrom: '{{name}} का प्रस्ताव',
     deposited: '{{bags}} जमा', sold: '{{bags}} बिके',
   },
-  lot: { deposited: 'जमा किए', owner: 'मालिक', grading: 'ग्रेडिंग', catalogue: 'बिक्री सूची', listed: 'बिक्री में', rent: 'किराया', rentBilled: 'बिल बना', rentNotBilled: 'बिल बाकी', splitFrom: 'इससे अलग हुआ', parentLot: 'मूल लॉट', movements: 'स्टॉक की आवाजाही', parties: 'पार्टी', liftedBy: 'उठाने वाला', vehicle: 'गाड़ी', buyer: 'खरीदार', noLoan: 'इस लॉट पर कोई पेशगी नहीं', loanGiven: '{{amount}} दिए', rentBill: 'किराया बिल' },
+  lot: { deposited: 'जमा किए', owner: 'मालिक', grading: 'ग्रेडिंग', catalogue: 'बिक्री सूची', listed: 'बिक्री में', rent: 'किराया', rentBilled: 'बिल बना', rentNotBilled: 'बिल बाकी', splitFrom: 'इससे अलग हुआ', parentLot: 'मूल लॉट', movements: 'स्टॉक की आवाजाही', parties: 'पार्टी', liftedBy: 'उठाने वाला', vehicle: 'गाड़ी', buyer: 'खरीदार', noLoan: 'इस लॉट पर कोई पेशगी नहीं', loanOwed: '{{amount}} बाकी', rentBill: 'किराया बिल' },
   hisaab: { rentToBill: 'किराया (बिल बाकी)', interest: 'पेशगी ब्याज', openPrincipal: 'चालू पेशगी {{amount}} (बाकी में शामिल)' },
   merchant: { openSaudas: 'चालू सौदे', payable: 'देय', overdue: 'समय से ऊपर', nextDue: 'अगली तारीख', readyToLift: 'उठाने को तैयार', catalogue: 'बिक्री के लॉट', makeOffer: 'प्रस्ताव दें', liftRequest: 'माल उठाने का अनुरोध', onHold: 'रोक (पेशगी)', ageing: 'बकाया उम्र' },
 }

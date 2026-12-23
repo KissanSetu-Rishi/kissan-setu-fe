@@ -15,8 +15,12 @@ const SKIP = new Set(['id', 'partyId'])
 
 type Row = Record<string, unknown>
 
+/** Loans: what was given at first, and what of it is still owed. */
+const LABELS: Record<string, string> = { principal: 'Principal given', outstanding: 'Still owed' }
+
 /** "chittiNo" → "Chitti no". */
 function label(key: string) {
+  if (LABELS[key]) return LABELS[key]
   const s = key.replace(/([A-Z])/g, ' $1').replace(/G$/, '').trim()
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
 }

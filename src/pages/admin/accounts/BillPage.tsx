@@ -6,7 +6,6 @@ import { useAction, useGet } from '../../../lib/hooks'
 import { date, rupees, toPaise, truthy } from '../../../lib/format'
 import { moneyBody, newMoney } from '../../../lib/money'
 import { percent, SA, type Advance, type BillDetail, type BillPayment } from '../../../lib/store-accounts'
-import type { Page, PaymentRow } from '../../../lib/types'
 import { Badge, Button, Card, ErrorBox, Field, Input, KV, Loading, Modal, PageHeader, StatusBadge, Table } from '../../../components/ui'
 import { MoneyFields } from '../../../components/MoneyFields'
 import { ReverseModal } from '../Payments'
@@ -75,7 +74,8 @@ export default function BillPage() {
       {modal === 'cancel' && <UndoModal title={`Cancel ${name}?`} path={`${SA}/bills/${b.id}/cancel`} done={`${name} cancelled`} action={`Cancel ${bill ? 'bill' : 'invoice'}`} minDate={b.billDate} onClose={close}>
         {b.paid > 0 && <p>{rupees(b.paid)} already {bill ? 'paid stays with the supplier' : 'received stays with the store'} as an advance, to use on another {bill ? 'bill' : 'invoice'}.</p>}
       </UndoModal>}
-      {undoing && <UndoPayment partyId={b.partyId} payment={undoing} onClose={() => setUndoing(null)} />}
+      {undoing && <ReverseModal entryId={undoing.ledgerEntryId} label={`receipt ${undoing.receiptNo}`} onClose={() => setUndoing(null)}>
+        <p className="mb-3 text-sm">The whole receipt is undone, including any part used on other {bill ? 'bills' : 'invoices'}. What it paid is owed again.</p></ReverseModal>}
     </>
   )
 }
@@ -127,24 +127,6 @@ function ApplyAdvance({ b, advances, onClose }: { b: BillDetail; advances: Advan
         ))}
         <Field label="Amount (₹)" hint={`Empty = as much as fits, ${rupees(most, true)}`} error={over ? `At most ${rupees(most, true)}` : undefined}><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
       </div>
-    </Modal>
-  )
-}
-
-/**
- * Undoing a payment reverses its voucher, and the bill opens again by itself. The bill's own payment
- * list leaves out the voucher id, so it is looked up among the party's payments.
- */
-function UndoPayment({ partyId, payment, onClose }: { partyId: number; payment: BillPayment; onClose: () => void }) {
-  const q = useGet<Page<PaymentRow>>(`/api/payments${qs({ partyId, size: 500 })}`)
-  const row = q.data?.content.find((p) => p.id === payment.paymentId)
-  if (row) {
-    const elsewhere = row.amount > payment.amount ? `, all of it, though only ${rupees(payment.amount)} was used here` : ''
-    return <ReverseModal entryId={row.ledgerEntryId} label={`receipt ${row.receiptNo} (${rupees(row.amount)}${elsewhere})`} onClose={onClose} />
-  }
-  return (
-    <Modal open onClose={onClose} title={`Undo receipt ${payment.receiptNo}`}>
-      {q.isLoading ? <Loading /> : <ErrorBox error={q.error ?? `Receipt ${payment.receiptNo} is too old to undo from here. Reverse it on the Payments screen.`} />}
     </Modal>
   )
 }

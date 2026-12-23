@@ -75,8 +75,7 @@ export interface LotDetail extends LotRow {
   movements: Movement[]
   sales?: SaleRow[]
   gatePasses?: GatePassRow[]
-  /** The lot's own loan list carries the amount given only, not what is still owed. */
-  loans?: Pick<LoanRow, 'id' | 'loanNo' | 'startDate' | 'principal' | 'rateBpMonthly' | 'status'>[]
+  loans?: Pick<LoanRow, 'id' | 'loanNo' | 'startDate' | 'principal' | 'outstanding' | 'rateBpMonthly' | 'status'>[]
   rentBills?: RentBillRow[]
   unbilledBags?: number
   takpattis?: { id: number; takpattiNo: number; takpattiDate: string; position: string | null; bags: number; weightG: number }[]

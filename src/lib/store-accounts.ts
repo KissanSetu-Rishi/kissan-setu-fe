@@ -13,7 +13,7 @@ export interface BillRow {
   ledgerEntryId: number; paid: number; outstanding: number; state: BillState
 }
 export interface BillLine { id: number; accountId: number; account: string; description?: string | null; hsn?: string | null; amount: number; gstBp: number; gst: number }
-export interface BillPayment { paymentId: number; receiptNo: number; date: string; amount: number; mode: string; reference?: string | null; reversed: boolean | number }
+export interface BillPayment { paymentId: number; ledgerEntryId: number; receiptNo: number; date: string; amount: number; mode: string; reference?: string | null; reversed: boolean | number }
 export interface BillDetail extends BillRow { lines: BillLine[]; payments: BillPayment[] }
 export interface Advance { paymentId: number; receiptNo: number; date: string; direction: 'IN' | 'OUT'; mode: string; amount: number; narration?: string | null; partyId: number; partyName: string; free: number }
 

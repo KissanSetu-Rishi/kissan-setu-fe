@@ -82,7 +82,7 @@ src/
 
 ## Notes
 
-- **Peshgi.** `principal` is what was given and `outstanding` is what is owed. Only Repay on the loan brings it down; an ordinary receipt does not say which loan it is for.
+- **Peshgi.** `principal` is what was given and `outstanding` is what is owed. Only Repay or closing the loan brings it down (a closed loan owes 0); an ordinary receipt does not say which loan it is for.
 - **Undo.** Nothing is edited or deleted. Each store-accounts document has its own cancel or undo; only payments and vouchers are reversed from the ledger.
 - **Units.** Money comes from the API in paise and is shown as ₹ in Indian grouping. Weight comes in grams and is shown in kg.
 - **Bundle size.** Each role's screens load on demand, so a farmer's phone never downloads the admin screens or the chart library.
