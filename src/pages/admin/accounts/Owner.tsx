@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { api } from '../../../lib/api'
+import { api, qs } from '../../../lib/api'
 import { useAction, useGet } from '../../../lib/hooks'
 import { drcr, rupees, today, toPaise } from '../../../lib/format'
 import { moneyBody, newMoney } from '../../../lib/money'
@@ -16,7 +16,7 @@ interface Voucher { id: number; voucherNo: number }
 /** The owner's own money in and out, opening balances moved to capital, and dues given up as lost. */
 export default function Owner() {
   const { t } = useTranslation()
-  const pos = useGet<Position>(`${SA}/position`)
+  const pos = useGet<Position>(`${SA}/position${qs({ asOf: today() })}`)
   const chart = useChart()
   const opening = chart.data?.flatMap((g) => g.accounts).find((a) => a.systemKey === 'OPENING')
   const openingBalance = Number(opening?.balance ?? 0)
