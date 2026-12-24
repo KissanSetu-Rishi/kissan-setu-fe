@@ -23,8 +23,8 @@ export default function Position() {
       <PageHeader title={t('nav.position')} subtitle="The store's own money, dues and property. Aalu kept for farmers is theirs, so it is not counted here."
         actions={tab !== 'check' && <Period to={asOf} onTo={(d) => setAsOf(d || today())} single="As of" />} />
       <Tabs value={tab} onChange={(v) => setSp(v === 'position' ? {} : { tab: v })} items={[
-        { value: 'position', label: 'Owns and owes' }, { value: 'creditors', label: 'Bills to pay, by age' },
-        { value: 'debtors', label: 'Invoices to receive, by age' }, { value: 'check', label: 'Ledger check' }]} />
+        { value: 'position', label: 'Owns and owes' }, { value: 'creditors', label: 'Bills to pay' },
+        { value: 'debtors', label: 'Invoices to receive' }, { value: 'check', label: 'Ledger check' }]} />
       {tab === 'position' && <Summary asOf={asOf} onTab={(v) => setSp({ tab: v })} />}
       {(tab === 'creditors' || tab === 'debtors') && <Ageing key={tab} kind={tab} asOf={asOf} />}
       {tab === 'check' && <Check />}
