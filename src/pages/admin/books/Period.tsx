@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { AlertTriangle } from 'lucide-react'
 import { api } from '../../../lib/api'
 import { useAction, useGet } from '../../../lib/hooks'
 import { useMe } from '../../../lib/permissions'
 import { date, rupees, today } from '../../../lib/format'
 import { Badge, Button, Card, ErrorBox, Field, Input, KV, Loading, Modal, PageHeader, Table } from '../../../components/ui'
 
-interface Year { label: string; start: string; end: string; surplus: number; closed: boolean; closingVoucherNo: number | null; canClose: boolean }
+interface Year { label: string; start: string; end: string; surplus: number; closed: boolean; closingVoucherNo: number | null; canClose: boolean; assetsNotDepreciated?: number }
 interface PeriodStatus { lockedUntil: string | null; lastClosedYearEnd: string | null; years: Year[] }
 
 /**
@@ -38,6 +40,8 @@ export default function Period() {
           { key: 'y', header: 'Year', cell: (y) => <b>{y.label}</b> },
           { key: 'p', header: 'Period', cell: (y) => `${date(y.start)} – ${date(y.end)}` },
           { key: 's', header: 'Surplus / deficit', align: 'right', cell: (y) => <span className={y.surplus < 0 ? 'text-red-700' : ''}>{rupees(y.surplus)}</span> },
+          { key: 'dep', header: 'Depreciation', cell: (y) => y.assetsNotDepreciated
+            ? <Link to="/accounts/assets" className="text-amber-700 underline">{y.assetsNotDepreciated} asset{y.assetsNotDepreciated === 1 ? '' : 's'} not done</Link> : '—' },
           { key: 'st', header: 'Status', cell: (y) => y.closed ? <Badge tone="PAID">Closed · V{y.closingVoucherNo}</Badge>
             : y.canClose ? <Badge tone="PENDING">Open</Badge> : <Badge>Current</Badge> },
           { key: 'a', header: '', cell: (y) => admin && (y.closed
@@ -70,12 +74,16 @@ function YearModal({ year, reopen, onClose }: { year: Year; reopen: boolean; onC
   return (
     <Modal open onClose={onClose} title={`${reopen ? 'Reopen' : 'Close'} ${year.label}`}
       footer={<Button variant={reopen ? 'danger' : 'primary'} loading={act.isPending} onClick={() => act.mutate(undefined, { onSuccess: onClose })}>
-        {reopen ? 'Reopen year' : 'Close year'}</Button>}>
+        {reopen ? 'Reopen year' : year.assetsNotDepreciated ? 'Close anyway' : 'Close year'}</Button>}>
       {reopen ? (
         <p className="text-sm">A mirror voucher dated {date(year.end)} undoes the closing, and the lock moves back to the previous closed year.
           Close the year again after making corrections.</p>
       ) : (
         <div className="space-y-2 text-sm">
+          {!!year.assetsNotDepreciated && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900"><AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <span><b>{year.assetsNotDepreciated} asset{year.assetsNotDepreciated === 1 ? ' has' : 's have'} no depreciation for {year.label}.</b> Once the year is closed it cannot be posted without reopening.
+                {' '}<Link to="/accounts/assets" className="underline">Post depreciation first</Link></span></div>)}
           <p>One closing voucher dated {date(year.end)} moves every income and expense balance into <b>Retained Surplus A/c</b>
             {' '}({year.surplus >= 0 ? 'surplus' : 'deficit'} {rupees(Math.abs(year.surplus))}, plus anything left over from earlier years not closed).</p>
           <p>The books are then locked up to {date(year.end)}. The year's own reports keep showing its income and expenditure.</p>

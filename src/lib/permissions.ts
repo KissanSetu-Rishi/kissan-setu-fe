@@ -15,6 +15,8 @@ export const SCREEN_PERMISSION: Record<string, Permission | Permission[] | undef
   '/sales': 'SALES', '/loans': 'CASH', '/bardana': 'STOCK', '/bookings': 'STOCK', '/payments': 'CASH', '/rent': 'CASH', '/takada': 'SALES',
   '/vouchers': 'ACCOUNTS', '/neft': 'CASH', '/ledger': 'ACCOUNTS', '/books': 'ACCOUNTS', '/reports': 'REPORTS',
   '/auto-vouchers': 'ACCOUNTS', '/verify': 'VERIFY', '/bank-reco': 'ACCOUNTS', '/period': 'ACCOUNTS',
+  '/accounts': 'ACCOUNTS', '/accounts/bills': 'ACCOUNTS', '/accounts/invoices': 'ACCOUNTS', '/accounts/taxes': 'ACCOUNTS', '/accounts/loans': 'ACCOUNTS',
+  '/accounts/assets': 'ACCOUNTS', '/accounts/salaries': 'ACCOUNTS', '/accounts/owner': 'ACCOUNTS',
   '/chart': 'ACCOUNTS', '/masters': 'MASTERS', '/settings': ['MASTERS', 'ADMIN'],
 }
 

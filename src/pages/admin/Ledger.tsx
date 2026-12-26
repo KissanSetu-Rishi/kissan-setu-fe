@@ -6,6 +6,7 @@ import { useAction, useGet } from '../../lib/hooks'
 import type { AccountRow, DayBookEntry, Statement } from '../../lib/types'
 import { addDays, date, drcr, rupees, toPaise, today, truthy } from '../../lib/format'
 import { Badge, Button, Card, ErrorBox, Field, Input, Loading, PageHeader, Select, Table, Tabs } from '../../components/ui'
+import { VOUCHER_TYPES } from '../../lib/types'
 import { ReverseModal } from './Payments'
 
 type Tab = 'day' | 'cash' | 'accounts' | 'journal'
@@ -37,7 +38,7 @@ function DayBook() {
         <Field label="From"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label="To"><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
         <Field label="Type"><Select value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All</option>{['RENT', 'LOAN', 'INTEREST', 'SALE', 'RECEIPT', 'PAYMENT', 'CHARGE', 'JOURNAL', 'REVERSAL', 'LEGACY'].map((x) => <option key={x}>{x}</option>)}
+          <option value="">All</option>{VOUCHER_TYPES.map((x) => <option key={x}>{x}</option>)}
         </Select></Field>
       </div>
       {q.isLoading ? <Loading /> : q.error ? <div className="p-4"><ErrorBox error={q.error} /></div> : !q.data!.length ? <div className="p-6 text-center text-sm text-stone-500">No vouchers</div> : (
@@ -48,7 +49,7 @@ function DayBook() {
                 <div className="text-sm"><span className="font-medium">V{e.voucherNo}</span> <Badge>{e.voucherType}</Badge> <span className="text-stone-500">{date(e.date)}</span> · {e.narration}
                   {truthy(e.reversed) && <Badge className="ml-1" tone="CANCELLED">reversed</Badge>}</div>
                 <div className="flex items-center gap-2 text-xs text-stone-500">{e.createdByName}
-                  {!truthy(e.reversed) && e.voucherType !== 'REVERSAL' && ['payment', 'charge', 'journal'].includes(e.sourceDocType ?? '') &&
+                  {!truthy(e.reversed) && e.voucherType !== 'REVERSAL' && ['payment', 'charge', 'journal', 'voucher'].includes(e.sourceDocType ?? '') &&
                     <Button size="sm" variant="ghost" onClick={() => setRev(e)}>Reverse</Button>}</div>
               </div>
               <table className="mt-1 w-full text-sm">

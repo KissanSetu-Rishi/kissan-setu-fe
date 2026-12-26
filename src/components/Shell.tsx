@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, CalendarCheck, ClipboardList, Cog, FileText, FlaskConical, HandCoins, Home, Inbox,
   Lock, CheckCheck, Landmark, ListTree, LogOut, NotebookPen, Scale, Send, Zap, Map, MoveRight, PackagePlus, PhoneCall, Receipt, Scissors, ScrollText, ShoppingBag, Store, Tag, Truck, Users, Wallet, Warehouse, Building2, LayoutDashboard, Network, UserCog, CircleUser,
+  Gauge, ReceiptText, FileOutput, Percent, PiggyBank, Factory, IdCard, CircleDollarSign,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { useAuth } from '../lib/auth-context'
@@ -75,6 +76,14 @@ export default function Shell() {
     { to: '/verify', label: t('nav.verify'), icon: CheckCheck, badge: unverified.data?.unverified },
     { to: '/bank-reco', label: t('nav.bankReco'), icon: Building2 },
     { to: '/period', label: t('nav.period'), icon: Lock },
+    { to: '/accounts', label: t('nav.position'), icon: Gauge, group: t('nav.accountsGroup') },
+    { to: '/accounts/bills', label: t('nav.storeBills'), icon: ReceiptText },
+    { to: '/accounts/invoices', label: t('nav.storeInvoices'), icon: FileOutput },
+    { to: '/accounts/taxes', label: t('nav.taxes'), icon: Percent },
+    { to: '/accounts/loans', label: t('nav.storeLoans'), icon: PiggyBank },
+    { to: '/accounts/assets', label: t('nav.assets'), icon: Factory },
+    { to: '/accounts/salaries', label: t('nav.salaries'), icon: IdCard },
+    { to: '/accounts/owner', label: t('nav.owner'), icon: CircleDollarSign },
     { to: '/chart', label: t('nav.chart'), icon: ListTree, group: t('nav.setup') },
     { to: '/masters', label: t('nav.masters'), icon: Warehouse },
     { to: '/settings', label: t('nav.settings'), icon: Cog },
@@ -121,7 +130,7 @@ export default function Shell() {
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {items.map((i) => (<div key={i.to}>
             {i.group && <div className="mt-3 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-brand-300">{i.group}</div>}
-            <NavLink to={i.to} end={i.to === '/'}
+            <NavLink to={i.to} end={i.to === '/' || i.to === '/accounts'}
               className={({ isActive }) => clsx('focus-ring flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm',
                 isActive ? 'bg-white/15 font-medium text-white' : 'text-brand-100 hover:bg-white/10')}>
               <i.icon className="size-4" />
@@ -195,7 +204,9 @@ export function AdminMoreMenu() {
     ['/transfers', t('nav.transfers')], ['/samples', t('nav.samples')], ['/parties', t('nav.parties')], ['/sales', t('nav.sales')],
     ['/loans', t('nav.loans')], ['/bardana', t('nav.bardana')], ['/bookings', t('nav.bookings')], ['/payments', t('nav.payments')],
     ['/rent', t('nav.rent')], ['/takada', t('nav.takada')], ['/vouchers', t('nav.vouchers')], ['/neft', t('nav.neft')], ['/ledger', t('nav.ledger')], ['/books', t('nav.books')], ['/reports', t('nav.reports')], ['/auto-vouchers', t('nav.autoVouchers')],
-    ['/verify', t('nav.verify')], ['/bank-reco', t('nav.bankReco')], ['/period', t('nav.period')], ['/chart', t('nav.chart')],
+    ['/verify', t('nav.verify')], ['/bank-reco', t('nav.bankReco')], ['/period', t('nav.period')],
+    ['/accounts', t('nav.position')], ['/accounts/bills', t('nav.storeBills')], ['/accounts/invoices', t('nav.storeInvoices')], ['/accounts/taxes', t('nav.taxes')], ['/accounts/loans', t('nav.storeLoans')],
+    ['/accounts/assets', t('nav.assets')], ['/accounts/salaries', t('nav.salaries')], ['/accounts/owner', t('nav.owner')], ['/chart', t('nav.chart')],
     ['/masters', t('nav.masters')], ['/settings', t('nav.settings')],
   ]
   return (

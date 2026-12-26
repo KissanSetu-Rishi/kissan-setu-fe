@@ -10,13 +10,17 @@ const MONEY = new Set(['rent', 'rate', 'goods', 'commission', 'total', 'received
   'amount', 'principal', 'interestCharged', 'advanceRequired', 'deposited', 'charge', 'quotedRate', 'openLoans', 'interestToDate', 'totalDue',
   'interestPosted', 'interestUnposted', 'interestTotal', 'invoiceValue', 'taxable', 'totalValue', 'value', 'opening', 'debit', 'credit', 'closing',
   'cash', 'bank', 'farmersOwe', 'owedToFarmers', 'tradersOwe', 'loansOut', 'owe', 'owed', 'chittiValue', 'rentBilled', 'paid', 'cashClosing',
-  'inflow', 'outflow'])
+  'inflow', 'outflow', 'outstanding'])
 const SKIP = new Set(['id', 'partyId'])
 
 type Row = Record<string, unknown>
 
+/** Loans: what was given at first, and what of it is still owed. */
+const LABELS: Record<string, string> = { principal: 'Principal given', outstanding: 'Still owed' }
+
 /** "chittiNo" → "Chitti no". */
 function label(key: string) {
+  if (LABELS[key]) return LABELS[key]
   const s = key.replace(/([A-Z])/g, ' $1').replace(/G$/, '').trim()
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
 }
@@ -29,6 +33,8 @@ function cell(key: string, v: unknown): string {
   if ((key === 'weightG' || key.endsWith('WeightG')) && !isNaN(Number(v))) return kg(Number(v))
   if (key === 'rateBp' || key === 'rateBpMonthly') return `${Number(v) / 100}%`
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return date(v)
+  // Document numbers are names, not amounts: rent bills run 1, 2, ... and store invoices S1, S2, ...
+  if (/No$/.test(key)) return String(v)
   if (typeof v === 'number' || (typeof v === 'string' && /^-?\d+$/.test(v))) return n(Number(v))
   return String(v)
 }

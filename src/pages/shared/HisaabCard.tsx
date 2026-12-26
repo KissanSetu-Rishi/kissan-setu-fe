@@ -30,7 +30,7 @@ export function HisaabCard({ h, detailed }: { h: Hisaab; detailed?: boolean }) {
           {h.loanLines.length > 0 && (
             <div>
               <div className="mb-1 text-xs font-medium uppercase text-stone-500">{t('hisaab.interest')}</div>
-              {h.loanLines.map((l) => <Line key={l.loanId} label={`#${l.loanNo}: ${rupees(l.principal)} × ${(l.rateBpMonthly / 100).toFixed(2)}% × ${l.days}d / 30`} value={rupees(l.interest)} />)}
+              {h.loanLines.map((l) => <Line key={l.loanId} label={`#${l.loanNo}: ${rupees(l.outstanding)} × ${(l.rateBpMonthly / 100).toFixed(2)}% × ${l.days}d / 30`} value={rupees(l.interest)} />)}
             </div>
           )}
         </div>

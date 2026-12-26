@@ -65,6 +65,15 @@ const AutoVouchers = lazy(() => import('./pages/admin/books/AutoVouchers'))
 const Verify = lazy(() => import('./pages/admin/books/Verify'))
 const BankReco = lazy(() => import('./pages/admin/books/BankReco'))
 const PeriodPage = lazy(() => import('./pages/admin/books/Period'))
+const Position = lazy(() => import('./pages/admin/accounts/Position'))
+const Bills = lazy(() => import('./pages/admin/accounts/Bills'))
+const BillPage = lazy(() => import('./pages/admin/accounts/BillPage'))
+const Taxes = lazy(() => import('./pages/admin/accounts/Taxes'))
+const StoreLoans = lazy(() => import('./pages/admin/accounts/StoreLoans'))
+const StoreLoanPage = lazy(() => import('./pages/admin/accounts/StoreLoans').then((m) => ({ default: m.StoreLoanPage })))
+const Assets = lazy(() => import('./pages/admin/accounts/Assets'))
+const Salaries = lazy(() => import('./pages/admin/accounts/Salaries'))
+const Owner = lazy(() => import('./pages/admin/accounts/Owner'))
 const PlatformOverview = lazy(() => import('./pages/platform/Overview'))
 const PlatformStores = lazy(() => import('./pages/platform/Stores'))
 const SuperAdmins = lazy(() => import('./pages/platform/SuperAdmins'))
@@ -152,6 +161,17 @@ export default function App() {
           <Route path="verify" element={<Verify />} />
           <Route path="bank-reco" element={<BankReco />} />
           <Route path="period" element={<PeriodPage />} />
+          <Route path="accounts" element={<Position />} />
+          <Route path="accounts/bills" element={<Bills key="bills" kind="BILL" />} />
+          <Route path="accounts/bills/:id" element={<BillPage />} />
+          <Route path="accounts/invoices" element={<Bills key="invoices" kind="INVOICE" />} />
+          <Route path="accounts/invoices/:id" element={<BillPage />} />
+          <Route path="accounts/taxes" element={<Taxes />} />
+          <Route path="accounts/loans" element={<StoreLoans />} />
+          <Route path="accounts/loans/:id" element={<StoreLoanPage />} />
+          <Route path="accounts/assets" element={<Assets />} />
+          <Route path="accounts/salaries" element={<Salaries />} />
+          <Route path="accounts/owner" element={<Owner />} />
         </>}
         {user.role === 'KISAN' && <>
           <Route index element={<KisanHome />} />
